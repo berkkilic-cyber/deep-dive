@@ -63,7 +63,7 @@ function Aquarium.init(player: Player, hud, remotes: Folder, aquariumButton: Tex
 	})
 	UiKit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = pageTabs })
 	local pageInfo = UiKit.label({ Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 28), TextColor3 = Color3.fromRGB(255, 230, 150), ZIndex = 32, Parent = book.body })
-	local grid = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 90), Size = UDim2.new(1, 0, 1, -90), BackgroundTransparency = 1, ZIndex = 31, Parent = book.body })
+	local grid = UiKit.new("ScrollingFrame", { Position = UDim2.fromOffset(0, 90), Size = UDim2.new(1, 0, 1, -90), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 31, Parent = book.body })
 	UiKit.new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 150), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
 	local currentPage = "Lake"
 	local tabButtons = {}

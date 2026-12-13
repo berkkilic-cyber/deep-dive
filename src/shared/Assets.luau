@@ -17,6 +17,11 @@
 
 local Assets = {}
 
+-- Turn a real model that swims sideways or backwards: degrees to spin it (90, 180 or -90).
+-- Example: Orca = 90. Creatures should face forward with their head first.
+Assets.Turn = {
+}
+
 Assets.Ids = {
 	-- Lake
 	Frog = 0,
@@ -30,9 +35,10 @@ Assets.Ids = {
 	GoldWatch = 0,
 	-- River
 	Trout = 0,
-	Crayfish = 0,
+	Crayfish = 13601736490, -- Lobster model
 	Salmon = 0,
 	Sturgeon = 0,
+	Crocodile = 9944877977, -- NPC Killer Nile Crocodile
 	RiverStone = 0,
 	GoldFlake = 0,
 	GoldNugget = 0,
@@ -40,9 +46,10 @@ Assets.Ids = {
 	GoldPan = 0,
 	-- Sea
 	Clownfish = 0,
-	Crab = 0,
-	Seahorse = 0,
+	Crab = 5357291777,
+	Seahorse = 2642242925,
 	SeaTurtle = 107316882966610,
+	Lobster = 705226878, -- HD lobster mesh
 	Starfish = 103398283852541,
 	Pearl = 0,
 	NoteBottle = 0,
@@ -53,6 +60,9 @@ Assets.Ids = {
 	Octopus = 0,
 	Swordfish = 0,
 	Shark = 0,
+	WhaleShark = 15805726600,
+	Orca = 5363603391,
+	BlueWhale = 13676783065,
 	Doubloon = 0,
 	ShipBell = 0,
 	Spyglass = 0,
@@ -60,9 +70,10 @@ Assets.Ids = {
 	GoldAnchor = 0,
 	-- Deep Ocean
 	Jellyfish = 0,
-	Anglerfish = 0,
+	Anglerfish = 5439350551,
 	GulperEel = 0,
 	GiantSquid = 0,
+	SpermWhale = 5228070761,
 	GlowCrystal = 0,
 	DeepPearl = 0,
 	SubPart = 0,
@@ -70,7 +81,7 @@ Assets.Ids = {
 	AbyssOrb = 0,
 	-- Abyss
 	LavaEel = 0,
-	FireCrab = 0,
+	FireCrab = 128214626325185, -- Devilish crab
 	MagmaRay = 0,
 	SeaDragon = 0,
 	Obsidian = 0,
@@ -102,6 +113,7 @@ Assets.Ids = {
 	TempleRuin = 0, -- Lost City
 	Statue = 0, -- Lost City
 	PalmTree = 0, -- hub island
+	FishTank = 2074682789, -- the aquarium tank on every plot (Fishtank-2)
 
 	-- Trainers (gear you buy in the shop; models here are optional)
 	Bucket = 0,

@@ -74,12 +74,17 @@ local function floorY(x: number, z: number): number?
 end
 
 -- Pick a definition that lives at this depth share, leaning toward the deepest ones allowed.
+local RARE_CHANCE = 0.08 -- how often a rare creature (whales, crocodile...) shows up where it can
+
 local function pickDef(list, share: number, rng: Random)
-	local eligible = {}
+	local eligible, rare = {}, {}
 	for _, def in list do
 		if def.minDepth <= share then
-			table.insert(eligible, def)
+			table.insert(if def.rare then rare else eligible, def)
 		end
+	end
+	if #rare > 0 and rng:NextNumber() < RARE_CHANCE then
+		return rare[rng:NextInteger(1, #rare)]
 	end
 	if #eligible == 0 then
 		return list[1]

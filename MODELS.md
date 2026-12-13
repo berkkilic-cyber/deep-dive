@@ -23,6 +23,11 @@ and scenery is scaled to a sensible size (`Assets.SceneryLength`).
 named `Models`, and rename the model to the name in the left column (for example `Shark`).
 Save the place file. Models there win over IDs.
 
+## A model swims sideways or backwards?
+
+Open `src/shared/Assets.luau`, find `Assets.Turn` near the top and add a line with the
+creature's name and how many degrees to spin it, for example `Orca = 90,` (try 90, 180 or -90).
+
 ## Safety: free models can hide scripts
 
 Some free models carry scripts that spam, lag, or hand control of your game to someone else.
@@ -58,9 +63,10 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `Trout` | trout |
-| `Crayfish` | crayfish / lobster |
+| `Crayfish` | crayfish / lobster (set: Lobster 13601736490) |
 | `Salmon` | salmon |
 | `Sturgeon` | sturgeon |
+| `Crocodile` | crocodile, rare (set: 9944877977) |
 | `RiverStone` | gemstone / crystal |
 | `GoldFlake`, `GoldNugget` | gold nugget |
 | `OldLantern` | lantern |
@@ -71,9 +77,10 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `Clownfish` | clownfish |
-| `Crab` | crab |
-| `Seahorse` | seahorse |
+| `Crab` | crab (set: 5357291777) |
+| `Seahorse` | seahorse (set: 2642242925) |
 | `SeaTurtle` | sea turtle (set: 107316882966610) |
+| `Lobster` | lobster, rare (set: HD lobster mesh 705226878) |
 | `Starfish` | starfish (set: 103398283852541) |
 | `Pearl` | pearl / clam |
 | `NoteBottle` | message in a bottle |
@@ -88,6 +95,9 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | `Octopus` | octopus |
 | `Swordfish` | swordfish |
 | `Shark` | shark |
+| `WhaleShark` | whale shark, rare (set: 15805726600) |
+| `Orca` | orca, rare (set: 5363603391) |
+| `BlueWhale` | blue whale, rare (set: 13676783065) |
 | `Doubloon` | pirate coin |
 | `ShipBell` | ship bell |
 | `Spyglass` | spyglass / telescope |
@@ -100,9 +110,10 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `Jellyfish` | jellyfish |
-| `Anglerfish` | anglerfish |
+| `Anglerfish` | anglerfish (set: 5439350551) |
 | `GulperEel` | eel |
 | `GiantSquid` | giant squid |
+| `SpermWhale` | sperm whale, rare (set: 5228070761) |
 | `GlowCrystal`, `CrystalCluster` | crystal |
 | `DeepPearl`, `AbyssOrb` | orb / pearl |
 | `SubPart` | submarine |
@@ -112,7 +123,7 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `LavaEel` | eel (a red one looks great) |
-| `FireCrab` | crab |
+| `FireCrab` | crab (set: Devilish crab 128214626325185) |
 | `MagmaRay` | manta ray / stingray |
 | `SeaDragon` | sea dragon / sea serpent |
 | `Obsidian`, `MagmaGem`, `VolcanoHeart` | lava crystal / gem |
@@ -139,6 +150,7 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `PalmTree` | palm tree |
+| `FishTank` | fish tank, used for every aquarium (set: Fishtank-2 2074682789) |
 | `Bucket` | bucket |
 | `Bathtub` | bathtub |
 | `SwimmingPool` | swimming pool |

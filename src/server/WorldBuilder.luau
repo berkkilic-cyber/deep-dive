@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Worlds = require(ReplicatedStorage.Shared.Worlds)
 local Format = require(ReplicatedStorage.Shared.Format)
+local ModelLib = require(ReplicatedStorage.Shared.ModelLib)
 local Build = require(script.Parent.Build)
 local Decor = require(script.Parent.Decor)
 
@@ -171,6 +172,26 @@ local function buildHub(root: Folder, result)
 		light.Color = Color3.fromRGB(120, 220, 255)
 		light.Range = 20
 		light.Parent = floor
+		-- a real tank model (Assets.FishTank) replaces the plain glass box if it's set up
+		local tankModel = ModelLib.template("FishTank")
+		if tankModel then
+			ModelLib.fit(tankModel, tankSize.X + 2)
+			tankModel:PivotTo(tankCenter)
+			for _, d in tankModel:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CastShadow = false
+				end
+			end
+			tankModel.Name = "TankModel"
+			tankModel.Parent = model
+			for _, name in { "Glass", "Lid", "Sand" } do
+				local part = model:FindFirstChild(name) :: BasePart?
+				if part then
+					part.Transparency = 1 -- keeps the glass as an invisible wall
+				end
+			end
+		end
 		local signPost = Build.part({ Name = "SignPost", Size = Vector3.new(1, 1, 1), Transparency = 1, CanCollide = false, CFrame = tankCenter * CFrame.new(0, tankSize.Y / 2 + 1, 0), Parent = model })
 		model:SetAttribute("OwnerUserId", 0)
 		model.Parent = plots

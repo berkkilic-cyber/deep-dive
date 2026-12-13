@@ -9,6 +9,7 @@
 --   minDepth = 0..1, how deep (share of the world's depth) it starts to show up,
 --   shape = which placeholder model to build, length = size in studs, color,
 --   optional accent (fin color) and pattern ("stripes" or "spots").
+--   rare = true: a special creature that only shows up once in a while near the bottom.
 -- Treasure (instant cash when you get back up):
 --   value = base cash, minDepth like above, shape, color.
 
@@ -70,6 +71,7 @@ Worlds.list = {
 			{ id = "Crayfish", name = "Crayfish", income = 2, toughness = 4, minDepth = 0.2, shape = "crab", length = 3, color = c(200, 70, 50) },
 			{ id = "Salmon", name = "Salmon", income = 4, toughness = 7, minDepth = 0.45, shape = "fish", length = 5, color = c(250, 130, 110), accent = c(255, 90, 90) },
 			{ id = "Sturgeon", name = "Sturgeon", income = 8, toughness = 11, minDepth = 0.7, shape = "shark", length = 8, color = c(90, 100, 110) },
+			{ id = "Crocodile", name = "Nile Crocodile", income = 12, toughness = 16, minDepth = 0.85, shape = "eel", length = 9, color = c(90, 120, 60), rare = true },
 		},
 		treasures = {
 			{ id = "RiverStone", name = "Shiny Stone", value = 5, minDepth = 0, shape = "gem", color = c(150, 200, 220) },
@@ -100,6 +102,7 @@ Worlds.list = {
 			{ id = "Crab", name = "Crab", income = 2, toughness = 9, minDepth = 0.2, shape = "crab", length = 3, color = c(230, 70, 50) },
 			{ id = "Seahorse", name = "Seahorse", income = 4, toughness = 14, minDepth = 0.45, shape = "seahorse", length = 3, color = c(255, 200, 80) },
 			{ id = "SeaTurtle", name = "Sea Turtle", income = 8, toughness = 24, minDepth = 0.7, shape = "turtle", length = 6, color = c(80, 160, 90) },
+			{ id = "Lobster", name = "Lobster", income = 12, toughness = 30, minDepth = 0.85, shape = "crab", length = 4, color = c(220, 50, 40), rare = true },
 		},
 		treasures = {
 			{ id = "Starfish", name = "Starfish", value = 5, minDepth = 0, shape = "star", color = c(255, 140, 90) },
@@ -130,6 +133,9 @@ Worlds.list = {
 			{ id = "Octopus", name = "Octopus", income = 2, toughness = 21, minDepth = 0.2, shape = "octopus", length = 4, color = c(200, 80, 120) },
 			{ id = "Swordfish", name = "Swordfish", income = 4, toughness = 32, minDepth = 0.45, shape = "swordfish", length = 7, color = c(90, 120, 170) },
 			{ id = "Shark", name = "Shark", income = 8, toughness = 53, minDepth = 0.7, shape = "shark", length = 10, color = c(120, 130, 145) },
+			{ id = "WhaleShark", name = "Whale Shark", income = 12, toughness = 70, minDepth = 0.8, shape = "shark", length = 14, color = c(70, 100, 140), pattern = "spots", rare = true },
+			{ id = "Orca", name = "Orca", income = 16, toughness = 85, minDepth = 0.85, shape = "shark", length = 14, color = c(30, 30, 40), rare = true },
+			{ id = "BlueWhale", name = "Blue Whale", income = 24, toughness = 110, minDepth = 0.92, shape = "shark", length = 20, color = c(80, 120, 190), rare = true },
 		},
 		treasures = {
 			{ id = "Doubloon", name = "Doubloon", value = 5, minDepth = 0, shape = "coin", color = c(255, 205, 50) },
@@ -160,6 +166,7 @@ Worlds.list = {
 			{ id = "Anglerfish", name = "Anglerfish", income = 2, toughness = 46, minDepth = 0.2, shape = "angler", length = 4, color = c(60, 50, 70), glow = true },
 			{ id = "GulperEel", name = "Gulper Eel", income = 4, toughness = 70, minDepth = 0.45, shape = "eel", length = 8, color = c(40, 40, 60) },
 			{ id = "GiantSquid", name = "Giant Squid", income = 8, toughness = 117, minDepth = 0.7, shape = "squid", length = 12, color = c(190, 60, 60) },
+			{ id = "SpermWhale", name = "Sperm Whale", income = 16, toughness = 160, minDepth = 0.88, shape = "shark", length = 18, color = c(110, 110, 125), rare = true },
 		},
 		treasures = {
 			{ id = "GlowCrystal", name = "Glow Crystal", value = 5, minDepth = 0, shape = "crystal", color = c(110, 230, 255) },

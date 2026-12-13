@@ -40,8 +40,22 @@ local function clean(model: Model, name: string)
 			d:Destroy() -- creature rigs sometimes come with one; we move models ourselves
 		end
 	end
-	if not model.PrimaryPart then
-		model.PrimaryPart = biggest
+	if biggest then
+		-- an invisible centre part, so the model turns and scales around its middle
+		-- (Assets.Turn spins models that face the wrong way)
+		local center = model:GetBoundingBox().Position
+		local turn = math.rad(Assets.Turn[name] or 0)
+		local root = Instance.new("Part")
+		root.Name = "Root"
+		root.Size = Vector3.one
+		root.Transparency = 1
+		root.Anchored = true
+		root.CanCollide = false
+		root.CanTouch = false
+		root.CanQuery = false
+		root.CFrame = CFrame.new(center) * CFrame.Angles(0, turn, 0)
+		root.Parent = model
+		model.PrimaryPart = root
 	end
 	model.Name = name
 end
