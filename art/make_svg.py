@@ -31,7 +31,7 @@ def label(text, cx, cy, size, fill="#fff", sw=None, maxw=None, shadow=True, left
     o += '<use href="#%s" transform="translate(%.1f,%.1f) scale(%.4f,-%.4f)" fill="%s" stroke="%s" stroke-width="%d" stroke-linejoin="round" paint-order="stroke"/>' % (i, x0, y, s, s, fill, OUT, sw / s)
     return o
 
-def S(w=8): return 'stroke="%s" stroke-width="%s" stroke-linejoin="round" stroke-linecap="round"' % (OUT, w)
+def S(w=8): return 'class="o" stroke-width="%s"' % w
 
 def fish(cx, cy, L, body, belly, fin, flip=False, stripes=False):
     H = L * 0.62; O = max(3, L * 0.035); c = nid(); f = lambda v: "%.0f" % v
@@ -83,7 +83,7 @@ def chest(cx, cy, w):
     o += '<rect x="-150" y="-40" width="300" height="24" fill="#ffd23c" %s/><rect x="-20" y="-58" width="40" height="64" rx="8" fill="#ffd23c" %s/>' % (S(8), S(8))
     return o + "</g>"
 
-def svg(w, h, body): return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">%s</svg>' % (w, h, w, h, body)
+def svg(w, h, body): return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d"><style>.o{stroke:%s;stroke-linejoin:round;stroke-linecap:round}</style>%s</svg>' % (w, h, w, h, OUT, body)
 
 # ---------- shop item icons (512 x 512; Roblox crops them to a circle) ----------
 def coin(x, y, r):
@@ -139,7 +139,7 @@ ITEMS = {
 def item(key):
     name, text, c0, c1, c2 = ITEMS[key]; g = nid()
     b = '<radialGradient id="%s" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="%s"/><stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="%s"/></radialGradient><rect width="512" height="512" fill="url(#%s)"/>' % (g, c0, c1, c2, g)
-    b += '<g fill="#fff" opacity=".1">' + "".join('<polygon points="256,210 %d,%d %d,%d"/>' % (256 + 600 * math.cos(a), 210 + 600 * math.sin(a), 256 + 600 * math.cos(a + .2), 210 + 600 * math.sin(a + .2)) for a in [i * math.pi / 6 for i in range(12)]) + "</g>"
+    b += '<path fill="#fff" opacity=".1" d="' + "".join('M256,210L%d,%d %d,%dz' % (256 + 600 * math.cos(a), 210 + 600 * math.sin(a), 256 + 600 * math.cos(a + .2), 210 + 600 * math.sin(a + .2)) for a in [i * math.pi / 6 for i in range(12)]) + '"/>'
     b += SYM[key]() + label(text, 256, 408, 118, "#ffe13c" if text[0] in "x2+" else "#fff", sw=26, maxw=360)
     return name, svg(512, 512, b)
 

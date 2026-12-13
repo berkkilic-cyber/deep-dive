@@ -51,9 +51,8 @@ function Hud.create(player: Player)
 	-- cover the Lungs bar, so it is hidden there (Roblox does the same on phones).
 	local function fitTop()
 		local narrow = screen.AbsoluteSize.X < 1000
-		pcall(function()
-			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not narrow)
-		end)
+		UiKit.playerListWanted = not narrow
+		UiKit.applyPlayerList()
 		local width = math.clamp(screen.AbsoluteSize.X - 240, 220, 400)
 		lungFrame.Size = UDim2.fromOffset(width, 40)
 	end
