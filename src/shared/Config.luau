@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v21"
+Config.VERSION = "v22"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
@@ -175,16 +175,16 @@ Config.REBIRTH_ICON = ""
 -- can't be bought. The prices are set on the Roblox website, not here.
 ----------------------------------------------------------------------------
 Config.GamePasses = {
-	DoubleCash = 0, -- x2 cash forever (299 R$ suggested)
-	DoubleLuck = 0, -- x2 luck forever (199 R$)
-	DoubleLungs = 0, -- x2 Lungs from all training forever (249 R$)
-	AutoTrain = 0, -- trains for you while you dive or are idle (149 R$)
-	BigNet = 0, -- carry 18 creatures instead of 6 (99 R$)
-	BiggerAquarium = 0, -- +6 aquarium slots (99 R$)
-	VIP = 0, -- chat tag, VIP lounge, +10% luck (249 R$)
-	TrainX25 = 0, -- opens the x25 training station (149 R$)
-	TrainX50 = 0, -- opens the x50 training station (299 R$)
-	TrainX100 = 0, -- opens the x100 training station (599 R$)
+	DoubleCash = 2121834439, -- x2 cash forever (299 R$ suggested)
+	DoubleLuck = 2122050210, -- x2 luck forever (199 R$)
+	DoubleLungs = 2120550336, -- x2 Lungs from all training forever (249 R$)
+	AutoTrain = 2120838041, -- trains for you while you dive or are idle (149 R$)
+	BigNet = 2120814343, -- carry 18 creatures instead of 6 (99 R$)
+	BiggerAquarium = 2121402427, -- +6 aquarium slots (99 R$)
+	VIP = 2122062272, -- chat tag, VIP lounge, +10% luck (249 R$)
+	TrainX25 = 2120849822, -- opens the x25 training station (149 R$)
+	TrainX50 = 2121030256, -- opens the x50 training station (299 R$)
+	TrainX100 = 2120448117, -- opens the x100 training station (599 R$)
 }
 Config.GamePassText = {
 	DoubleCash = "2x CASH",
@@ -220,14 +220,14 @@ Config.PASS_ORDER = { "DoubleCash", "DoubleLuck", "DoubleLungs", "AutoTrain", "B
 -- Cash packs grow with the player: they're worth `minutes` of the player's own cash per
 -- second, and never less than `minCash` x the loot multiplier of their best world.
 Config.Products = {
-	StarterPack = { id = 0, icon = "🎁", text = "STARTER PACK", info = "Better air tank, $25K and a Luck Potion. One time only!", once = true }, -- 99 R$
-	CashSmall = { id = 0, icon = "💵", text = "HANDFUL OF CASH", info = "A quick boost of cash.", minutes = 15, minCash = 25000 }, -- 49 R$
-	CashMedium = { id = 0, icon = "💰", text = "BAG OF CASH", info = "A big bag of cash.", minutes = 60, minCash = 120000 }, -- 129 R$
-	CashHuge = { id = 0, icon = "🏦", text = "TREASURE VAULT", info = "A huge pile of cash. Best value!", minutes = 300, minCash = 750000 }, -- 399 R$
-	LuckPotion = { id = 0, icon = "🧪", text = "LUCK POTION", info = "x3 luck for 30 minutes." }, -- 49 R$
-	MoneyBoost = { id = 0, icon = "⏱", text = "2x CASH BOOST", info = "x2 cash for 30 minutes." }, -- 39 R$
-	SkipRebirth = { id = 0, icon = "⏩", text = "SKIP REBIRTH", info = "Rebirth right now, without filling your Lungs." }, -- 149 R$
-	AirRefill = { id = 0, icon = "🫧", text = "AIR REFILL", info = "Refill your air mid-dive and keep your loot." }, -- 25 R$
+	StarterPack = { id = 3745234120, icon = "🎁", text = "STARTER PACK", info = "Better air tank, $25K and a Luck Potion. One time only!", once = true }, -- 99 R$
+	CashSmall = { id = 3745234723, icon = "💵", text = "HANDFUL OF CASH", info = "A quick boost of cash.", minutes = 15, minCash = 25000 }, -- 49 R$
+	CashMedium = { id = 3745234789, icon = "💰", text = "BAG OF CASH", info = "A big bag of cash.", minutes = 60, minCash = 120000 }, -- 129 R$
+	CashHuge = { id = 3745234871, icon = "🏦", text = "TREASURE VAULT", info = "A huge pile of cash. Best value!", minutes = 300, minCash = 750000 }, -- 399 R$
+	LuckPotion = { id = 3745235011, icon = "🧪", text = "LUCK POTION", info = "x3 luck for 30 minutes." }, -- 49 R$
+	MoneyBoost = { id = 3745234937, icon = "⏱", text = "2x CASH BOOST", info = "x2 cash for 30 minutes." }, -- 39 R$
+	SkipRebirth = { id = 3745235102, icon = "⏩", text = "SKIP REBIRTH", info = "Rebirth right now, without filling your Lungs." }, -- 149 R$
+	AirRefill = { id = 3745235179, icon = "🫧", text = "AIR REFILL", info = "Refill your air mid-dive and keep your loot." }, -- 25 R$
 }
 Config.PRODUCT_ORDER = { "StarterPack", "CashSmall", "CashMedium", "CashHuge", "MoneyBoost", "LuckPotion", "SkipRebirth", "AirRefill" }
 Config.STARTER_PACK = { tank = 3, cash = 25000, potions = 1 }

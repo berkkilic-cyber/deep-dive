@@ -4,6 +4,11 @@ The SHOP button on the screen opens the Robux shop. Until you paste an ID, an it
 "SOON" and can't be bought, so nothing is broken before you set this up.
 (The DIVE SHOP stall in the hub is separate: it sells gear for in-game cash.)
 
+**Status (v22):** all 10 passes and 8 products below are already created in Creator Hub at
+these prices, on sale, and their IDs are pasted into `src/shared/Config.luau`. Managed
+(regional) pricing is off, so everyone pays the listed price. The steps below are only
+needed if you add or recreate an item.
+
 ## How to create them
 
 1. Publish the game (File > Publish to Roblox).
