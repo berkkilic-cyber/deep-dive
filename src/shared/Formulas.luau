@@ -74,7 +74,8 @@ end
 
 -- Harpoon taps needed to catch a creature.
 function Formulas.tapsNeeded(creature, harpoonLevel: number): number
-	return math.max(1, math.ceil(creature.toughness / Formulas.harpoon(harpoonLevel).power))
+	local taps = math.ceil(creature.toughness / Formulas.harpoon(harpoonLevel).power)
+	return math.clamp(taps, 1, Config.MAX_TAPS)
 end
 
 -- Value bonus for loot found deep down (x1 at the surface, x3 at the bottom).

@@ -41,7 +41,7 @@ Worked out on paper from the numbers in the code. Not yet measured with real pla
 | First Lungs | 5 s | The free x1 station is about 30 studs from the spawn |
 | Tutorial training step done | 10 s | 5 Lungs at 1 per second |
 | In the Lake water | 25 to 30 s | Lake portal is the closest portal; the dock is right at the arrival point |
-| First treasure and first catch | 30 to 40 s | 45% of a dive's loot appears within 45 studs of where you jump in, 75% within the depth you can reach; first creatures need 1 or 2 taps |
+| First treasure and first catch | 30 to 40 s | 45% of a dive's loot appears within 45 studs of where you jump in, 75% within the depth you can reach; your first 3 dives put 4 easy fish (1 or 2 taps) right beside your path down, later dives 2 |
 | First cash | 40 to 45 s | Treasure pays the moment you surface |
 | First deposit in the aquarium | about 55 s | GO TO BASE lands a short walk in front of your own tank |
 | First upgrade (Snorkel, $300) | 1 to 1.5 min | One dive's treasure covers it |
