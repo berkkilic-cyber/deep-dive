@@ -112,11 +112,10 @@ function Tutorial.init(hud, remotes: Folder, ui)
 	local STEPS = {
 		{
 			text = function()
-				local where = if attr("Station") > 0 then "You're training! Click the bubbles for a boost" else "Stand on the x1 TRAINING STATION (or tap TRAIN)"
+				local where = if attr("Station") > 0 then "You're training! Click the bubbles for a boost" else "Follow the trail and stand on the x1 TRAINING STATION"
 				return ("%s to grow your LUNGS! (%d/10)"):format(where, math.min(attr("Lungs"), 10))
 			end,
 			part = firstStation,
-			button = ui.train,
 			done = function()
 				return attr("Lungs") >= 10
 			end,

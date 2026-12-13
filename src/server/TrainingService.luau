@@ -102,7 +102,7 @@ local function lockedStation(player: Player, station: Station)
 			remotes.Notify:FireClient(player, ("The x%d station isn't for sale yet."):format(station.mult), Color3.fromRGB(255, 200, 120))
 		end
 	else
-		remotes.Notify:FireClient(player, ("The x%d station opens at 🔄 %d rebirths!"):format(station.mult, station.rebirths), Color3.fromRGB(255, 120, 120))
+		remotes.Notify:FireClient(player, ("The x%d station opens at %d rebirths!"):format(station.mult, station.rebirths), Color3.fromRGB(255, 120, 120))
 	end
 end
 

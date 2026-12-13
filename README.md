@@ -14,8 +14,9 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
 1. **Train**: the hub has a **training area** with 8 stations side by side. Stand on a
    station and you train your **Lungs** by yourself. Bonus bubbles (x2, x4, x10) pop up on
    screen: click them for a boost. Stations: x1 (free), x2 (2 rebirths), x4 (4), x8 (6),
-   x16 (8), and x25 / x50 / x100 with Robux passes. The **TRAIN** button takes you to the
-   best station you've opened.
+   x16 (8), and x25 / x50 / x100 with Robux passes. There is no
+   train button: follow the big TRAINING sign and light beams in the hub. **RUN** (or R)
+   switches running on and off.
 2. **Dive**: go to a world (walk into its portal in the hub, or use **WORLDS**), jump off the
    dock. **Diving is automatic**: you sink as deep as your Lungs allow, stay down there, and float
    back up by yourself before your air runs out. Tap **SURFACE** (or Q) to come up early, and
@@ -113,7 +114,8 @@ Press Play and check each of these. If something looks wrong, tell me what you d
 what you saw (a screenshot of the **Output** window helps, View > Output).
 
 1. **Tutorial**: a yellow banner at the top tells you what to do, with a glowing trail.
-2. **Train**: tap TRAIN (or walk to the glowing x1 station by the spawn). Standing on it, the
+2. **Train**: walk down the yellow path behind the spawn to the glowing x1 station (big
+   TRAINING sign and light beams). Standing on it your character pumps its arms, and the
    bottom says "TRAINING x1 +3 Lungs/s" and the Lungs number goes up by itself. Bubbles pop up
    every few seconds: click one for a boost. The other stations are grey with a lock.
 3. **Go diving**: walk into the LAKE portal on the right side of the hub (or WORLDS > Lake > GO).

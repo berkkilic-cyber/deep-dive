@@ -242,7 +242,7 @@ local function endDive(player: Player, reason: string)
 	local data = DataService.get(player)
 	local hum = humanoid(player)
 	if hum then
-		hum.WalkSpeed = 16
+		hum.WalkSpeed = Config.WALK_SPEED
 	end
 	if not dive or not data then
 		return

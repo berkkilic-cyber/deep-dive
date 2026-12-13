@@ -50,7 +50,8 @@ function UiKit.label(props: { [string]: any }): TextLabel
 	return label
 end
 
--- The rebirth icon (circular arrows): your image if Config.REBIRTH_ICON is set, else the 🔄 emoji.
+-- The rebirth icon: a chunky two-color circular arrow with a dark outline, drawn from
+-- little shapes so it needs no image. Set Config.REBIRTH_ICON to an image id to use a picture.
 function UiKit.rebirthIcon(props: { [string]: any }): GuiObject
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
@@ -58,12 +59,104 @@ function UiKit.rebirthIcon(props: { [string]: any }): GuiObject
 	if Config.REBIRTH_ICON ~= "" then
 		icon = UiKit.new("ImageLabel", { Image = Config.REBIRTH_ICON, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
 	else
-		icon = UiKit.new("TextLabel", { Text = "🔄", TextScaled = true, BackgroundTransparency = 1, Font = UiKit.FONT })
+		icon = UiKit.new("Frame", { BackgroundTransparency = 1 })
+		UiKit.new("UIAspectRatioConstraint", { AspectRatio = 1, Parent = icon })
+		local PINK = Color3.fromRGB(240, 60, 110)
+		local WHITE = Color3.fromRGB(235, 250, 255)
+		local DARK = Color3.fromRGB(35, 25, 60)
+		local z = props.ZIndex or 1
+		local function dot(x: number, y: number, size: number, color: Color3, layer: number)
+			UiKit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(x, y),
+				Size = UDim2.fromScale(size, size),
+				BackgroundColor3 = color,
+				BorderSizePixel = 0,
+				ZIndex = z + layer,
+				Parent = icon,
+			}, { UiKit.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+		end
+		local function slab(x: number, y: number, w: number, h: number, angle: number, color: Color3, layer: number)
+			UiKit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(x, y),
+				Size = UDim2.fromScale(w, h),
+				Rotation = angle,
+				BackgroundColor3 = color,
+				BorderSizePixel = 0,
+				ZIndex = z + layer,
+				Parent = icon,
+			}, { UiKit.new("UICorner", { CornerRadius = UDim.new(0.3, 0) }) })
+		end
+		-- the arc: from the top-right, clockwise almost all the way round
+		local RADIUS, THICK, STEPS = 0.3, 0.22, 26
+		local startAngle, sweep = -50, 265
+		for pass = 1, 2 do
+			for i = 0, STEPS do
+				local a = math.rad(startAngle + sweep * i / STEPS)
+				local x, y = 0.5 + math.cos(a) * RADIUS, 0.5 + math.sin(a) * RADIUS
+				if pass == 1 then
+					dot(x, y, THICK + 0.1, DARK, 0)
+				else
+					dot(x, y, THICK, if i < STEPS / 2 then PINK else WHITE, 1)
+				end
+			end
+		end
+		-- the arrow head at the end of the arc, pointing along it
+		local endAngle = startAngle + sweep
+		local a = math.rad(endAngle)
+		local tx, ty = -math.sin(a), math.cos(a) -- direction of travel
+		local hx, hy = 0.5 + math.cos(a) * RADIUS, 0.5 + math.sin(a) * RADIUS
+		for pass = 1, 2 do
+			for j = 0, 7 do
+				local width = 0.46 - j * 0.055
+				local grow = if pass == 1 then 0.1 else 0
+				slab(hx + tx * (0.01 + j * 0.036), hy + ty * (0.01 + j * 0.036), width + grow, 0.05 + grow, endAngle, if pass == 1 then DARK else WHITE, pass - 1)
+			end
+		end
 	end
 	for key, value in props do
-		icon[key] = value
+		if key ~= "ZIndex" or icon:IsA("ImageLabel") then
+			icon[key] = value
+		end
 	end
 	return icon
+end
+
+-- A HUD button in the usual simulator style: a big icon with its name underneath.
+-- `icon` is an emoji, or "rebirth" for the drawn rebirth arrow.
+function UiKit.iconButton(props: { [string]: any }, icon: string): TextButton
+	local defaults = {
+		Size = UDim2.fromOffset(84, 84),
+		BackgroundTransparency = 1,
+		Font = UiKit.FONT,
+		TextSize = 16,
+		TextColor3 = Color3.new(1, 1, 1),
+		TextYAlignment = Enum.TextYAlignment.Bottom,
+		AutoButtonColor = false,
+	}
+	for key, value in props do
+		defaults[key] = value
+	end
+	local button = UiKit.new("TextButton", defaults)
+	UiKit.new("UIStroke", { Thickness = 3, Color = Color3.fromRGB(20, 15, 40), Parent = button })
+	if icon == "rebirth" then
+		UiKit.rebirthIcon({ Name = "Icon", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(62, 62), Parent = button })
+	else
+		UiKit.new("TextLabel", {
+			Name = "Icon",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 2),
+			Size = UDim2.fromOffset(58, 58),
+			BackgroundTransparency = 1,
+			Font = UiKit.FONT,
+			TextScaled = true,
+			Text = icon,
+			Parent = button,
+		})
+	end
+	UiKit.bouncy(button)
+	return button
 end
 
 function UiKit.button(props: { [string]: any }): TextButton
@@ -80,8 +173,22 @@ function UiKit.button(props: { [string]: any }): TextButton
 	local button = UiKit.new("TextButton", defaults)
 	UiKit.corner(12).Parent = button
 	UiKit.stroke(3).Parent = button
+	UiKit.gloss(button)
 	UiKit.bouncy(button)
 	return button
+end
+
+-- A soft top-to-bottom shine, so flat colors look like chunky candy buttons.
+function UiKit.gloss(gui: GuiObject)
+	UiKit.new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.5, Color3.new(0.92, 0.92, 0.92)),
+			ColorSequenceKeypoint.new(1, Color3.new(0.68, 0.68, 0.68)),
+		}),
+		Parent = gui,
+	})
 end
 
 -- Buttons grow a little when hovered, squish when pressed and spring back when released.
@@ -111,16 +218,17 @@ end
 -- Returns { frame, body, show(), hide(), toggle(), opened (event) }.
 local openPanel = nil
 function UiKit.panel(screen: ScreenGui, title: string, size: Vector2, strokeColor: Color3?)
+	local theme = strokeColor or Color3.fromRGB(80, 200, 255)
 	local frame = UiKit.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(size.X, size.Y),
-		BackgroundColor3 = Color3.fromRGB(25, 40, 70),
+		BackgroundColor3 = Color3.fromRGB(22, 32, 60),
 		Visible = false,
 		ZIndex = 30,
 		Parent = screen,
-	}, { UiKit.corner(18), UiKit.stroke(5, strokeColor or Color3.fromRGB(80, 200, 255)) })
-	-- shrink to fit small (phone) screens; also used for the pop-in animation
+	}, { UiKit.corner(18), UiKit.stroke(5, Color3.fromRGB(15, 10, 30)) })
+	-- shrink to fit small (phone) screens; also used for the bounce in / out
 	local scale = UiKit.new("UIScale", { Scale = 1, Parent = frame })
 	local fitScale = 1
 	local function refit()
@@ -132,38 +240,60 @@ function UiKit.panel(screen: ScreenGui, title: string, size: Vector2, strokeColo
 	end
 	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	refit()
-	UiKit.label({ Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -80, 0, 44), Text = title, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 230, 90), ZIndex = 31, Parent = frame })
+	-- bright title bar in the panel's own color
+	local bar = UiKit.new("Frame", { Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = theme, ZIndex = 30, Parent = frame }, { UiKit.corner(18) })
+	UiKit.gloss(bar)
+	local barFoot = UiKit.new("Frame", { Position = UDim2.new(0, 0, 0, 30), Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = theme, BorderSizePixel = 0, ZIndex = 30, Parent = frame })
+	UiKit.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(0.82, 0.82, 0.82), Color3.new(0.68, 0.68, 0.68)), Parent = barFoot })
+	UiKit.new("Frame", { Position = UDim2.new(0, 0, 0, 54), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.fromRGB(15, 10, 30), BorderSizePixel = 0, ZIndex = 30, Parent = frame })
+	UiKit.label({ Position = UDim2.fromOffset(16, 6), Size = UDim2.new(1, -84, 0, 42), Text = title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 31, Parent = frame })
 	local close = UiKit.button({
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 10),
-		Size = UDim2.fromOffset(42, 42),
+		Position = UDim2.new(1, -8, 0, 7),
+		Size = UDim2.fromOffset(40, 40),
 		Text = "X",
-		BackgroundColor3 = Color3.fromRGB(220, 60, 60),
+		BackgroundColor3 = Color3.fromRGB(235, 50, 70),
 		ZIndex = 32,
 		Parent = frame,
 	})
-	local body = UiKit.new("Frame", { Position = UDim2.fromOffset(12, 60), Size = UDim2.new(1, -24, 1, -72), BackgroundTransparency = 1, ZIndex = 31, Parent = frame })
+	local body = UiKit.new("Frame", { Position = UDim2.fromOffset(12, 64), Size = UDim2.new(1, -24, 1, -76), BackgroundTransparency = 1, ZIndex = 31, Parent = frame })
 	local opened = Instance.new("BindableEvent")
 	local panel = { frame = frame, body = body, opened = opened.Event }
+	local token = 0
 	function panel.show()
 		if openPanel and openPanel ~= panel then
 			openPanel.hide()
 		end
 		openPanel = panel
+		token += 1
 		frame.Visible = true
 		refit()
-		scale.Scale = fitScale * 0.3
-		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fitScale }):Play()
+		-- bounce in: pops up small, overshoots a little, settles
+		scale.Scale = fitScale * 0.4
+		TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fitScale }):Play()
 		opened:Fire()
 	end
 	function panel.hide()
-		frame.Visible = false
 		if openPanel == panel then
 			openPanel = nil
 		end
+		if not frame.Visible then
+			return
+		end
+		-- bounce out: swells a touch, then shrinks away
+		token += 1
+		local mine = token
+		local out = TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = fitScale * 0.4 })
+		out.Completed:Once(function()
+			if token == mine then
+				frame.Visible = false
+				scale.Scale = fitScale
+			end
+		end)
+		out:Play()
 	end
 	function panel.toggle()
-		if frame.Visible then
+		if frame.Visible and openPanel == panel then
 			panel.hide()
 		else
 			panel.show()

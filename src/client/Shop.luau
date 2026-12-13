@@ -100,8 +100,8 @@ function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
 	end)
 
 	-- a little "!" on the SHOP button when you can afford something new
-	local badge = UiKit.label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(28, 28), Text = "!", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(230, 50, 50), Visible = false, ZIndex = 5, Parent = button })
-	UiKit.corner(14).Parent = badge
+	local badge = UiKit.label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(28, 28), Text = "!", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(230, 50, 50), Visible = false, ZIndex = 5, Parent = button })
+	UiKit.corner(8).Parent = badge
 	local function refreshBadge()
 		local cash = player:GetAttribute("Cash") or 0
 		local can = false

@@ -1,5 +1,5 @@
 -- Training on screen:
---   * The TRAIN button at the bottom takes you to the best training station you've opened.
+--   * There is no TRAIN button: you walk to the training area in the hub (big sign, light beams).
 --   * Standing on a station you train by yourself; the bottom shows "TRAINING x4  +36 Lungs/s".
 --   * Bonus bubbles (x2, x4, x10) pop up while you train: click them for a boost.
 --   * With the Auto Train pass, AUTO trains you anywhere (x1), even while you dive.
@@ -23,25 +23,9 @@ local BUBBLE_COLORS = {
 }
 
 function TrainButton.init(player: Player, hud, remotes: Folder)
-	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
 	local setAuto = remotes:WaitForChild("SetAutoTrain") :: RemoteEvent
 	local onBubble = remotes:WaitForChild("TrainBubble") :: RemoteEvent
 	local popBubble = remotes:WaitForChild("PopBubble") :: RemoteEvent
-
-	local button = UiKit.button({
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -16),
-		Size = UDim2.fromOffset(190, 70),
-		Text = "🏋 TRAIN",
-		BackgroundColor3 = Color3.fromRGB(40, 150, 255),
-		Parent = hud.screen,
-	})
-	button.Activated:Connect(function()
-		local ok, message = travel:InvokeServer("Train")
-		if message and message ~= "" then
-			hud.toast(message, if ok then Color3.fromRGB(140, 220, 255) else Color3.fromRGB(255, 120, 120))
-		end
-	end)
 
 	-- "TRAINING x4  +36 Lungs/s" while you stand on a station
 	local status = UiKit.label({
@@ -58,11 +42,9 @@ function TrainButton.init(player: Player, hud, remotes: Folder)
 		local diving = player:GetAttribute("Diving") == true
 		if mult > 0 and not diving then
 			status.Visible = true
-			button.Visible = false
 			status.Text = ("TRAINING x%d   +%s Lungs/s"):format(mult, Format.number(player:GetAttribute("StationRate") or 0))
 		else
 			status.Visible = false
-			button.Visible = not diving
 		end
 	end
 	for _, name in { "Station", "StationRate", "Diving" } do
@@ -133,7 +115,7 @@ function TrainButton.init(player: Player, hud, remotes: Folder)
 	-- Auto Train pass switch
 	local auto = UiKit.button({
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0.5, 104, 1, -20),
+		Position = UDim2.new(0.5, 240, 1, -20),
 		Size = UDim2.fromOffset(110, 46),
 		Text = "AUTO",
 		BackgroundColor3 = Color3.fromRGB(200, 60, 60),
@@ -205,7 +187,7 @@ function TrainButton.init(player: Player, hud, remotes: Folder)
 		paint()
 	end)
 
-	return { button = button }
+	return {}
 end
 
 return TrainButton

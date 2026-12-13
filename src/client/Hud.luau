@@ -1,5 +1,5 @@
--- Top of the screen: cash and cash per second, your Lungs (with a bar up to your limit),
--- luck and rebirths. Plus toast messages and "+5" pops over your head.
+-- The HUD: a Lungs bar across the top (up to your limit) with luck and rebirths under it,
+-- and your cash and cash per second at the bottom left. Plus toast messages and "+5" pops over your head.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -22,38 +22,46 @@ function Hud.create(player: Player)
 		Parent = player:WaitForChild("PlayerGui"),
 	})
 
-	-- cash (top middle)
-	local cashFrame = UiKit.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromOffset(250, 78),
-		BackgroundColor3 = Color3.fromRGB(20, 35, 60),
-		BackgroundTransparency = 0.2,
-		Parent = screen,
-	}, { UiKit.corner(14) })
-	local cashLabel = UiKit.label({ Size = UDim2.new(1, -16, 0.6, 0), Position = UDim2.fromOffset(8, 4), TextColor3 = Color3.fromRGB(120, 255, 120), Parent = cashFrame })
-	local cpsLabel = UiKit.label({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0.62, 0), TextColor3 = Color3.fromRGB(220, 255, 220), Parent = cashFrame })
-
-	-- Lungs (top left) with a bar to your limit
+	-- Lungs: a big bar across the top middle, filling up to your limit
 	local lungFrame = UiKit.new("Frame", {
-		Position = UDim2.fromOffset(12, 56),
-		Size = UDim2.fromOffset(230, 70),
-		BackgroundColor3 = Color3.fromRGB(20, 35, 60),
-		BackgroundTransparency = 0.2,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 6),
+		Size = UDim2.fromOffset(400, 40),
+		BackgroundColor3 = Color3.fromRGB(15, 20, 40),
 		Parent = screen,
-	}, { UiKit.corner(12) })
-	local lungLabel = UiKit.label({ Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -20, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = LUNG_BLUE, Parent = lungFrame })
-	local barBack = UiKit.new("Frame", { Position = UDim2.fromOffset(10, 38), Size = UDim2.new(1, -20, 0, 14), BackgroundColor3 = Color3.fromRGB(10, 20, 35), Parent = lungFrame }, { UiKit.corner(7) })
-	local barFill = UiKit.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = LUNG_BLUE, Parent = barBack }, { UiKit.corner(7) })
-	local limitLabel = UiKit.label({ Position = UDim2.fromOffset(10, 53), Size = UDim2.new(1, -20, 0, 14), TextColor3 = Color3.fromRGB(200, 220, 240), Text = "", Parent = lungFrame })
-
+	}, { UiKit.corner(10), UiKit.stroke(4, Color3.fromRGB(15, 10, 30)) })
+	local barBack = UiKit.new("Frame", { Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), BackgroundTransparency = 1, ClipsDescendants = true, Parent = lungFrame })
+	local barFill = UiKit.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = LUNG_BLUE, BorderSizePixel = 0, Parent = barBack }, { UiKit.corner(8) })
+	UiKit.gloss(barFill)
+	local lungLabel = UiKit.label({ Position = UDim2.fromOffset(12, 4), Size = UDim2.new(0.5, -12, 1, -8), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3, Parent = lungFrame })
+	local limitLabel = UiKit.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 6), Size = UDim2.new(0.5, -12, 1, -12), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3, Text = "", Parent = lungFrame })
 	local infoLabel = UiKit.label({
-		Position = UDim2.fromOffset(14, 130),
-		Size = UDim2.fromOffset(230, 24),
-		TextXAlignment = Enum.TextXAlignment.Left,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 50),
+		Size = UDim2.fromOffset(400, 22),
 		TextColor3 = Color3.fromRGB(255, 220, 120),
 		Parent = screen,
 	})
+
+	-- cash: bottom left, a money icon with the amount and what you earn per second
+	local cashFrame = UiKit.new("Frame", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.fromOffset(260, 76),
+		BackgroundTransparency = 1,
+		Parent = screen,
+	})
+	UiKit.new("TextLabel", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, Font = UiKit.FONT, TextScaled = true, Text = "💰", Parent = cashFrame })
+	local cashLabel = UiKit.label({ Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -50, 0, 44), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(120, 255, 120), Parent = cashFrame })
+	UiKit.new("TextLabel", { Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(7, 46), BackgroundTransparency = 1, Font = UiKit.FONT, TextScaled = true, Text = "🐠", Parent = cashFrame })
+	local cpsLabel = UiKit.label({ Position = UDim2.fromOffset(50, 46), Size = UDim2.new(1, -50, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 225, 90), Parent = cashFrame })
+	for _, l in { cashLabel, cpsLabel, lungLabel, limitLabel } do
+		local stroke = l:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Thickness = 3
+			stroke.Color = Color3.fromRGB(20, 15, 40)
+		end
+	end
 
 	local toastLabel = UiKit.label({
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -114,9 +122,9 @@ function Hud.create(player: Player)
 			local diff = cash - lastCash
 			local big = math.abs(diff) >= math.max(lastCash * 0.25, 50)
 			if diff > 0 and big then
-				Juice.floatText("+" .. Format.cash(diff), Color3.fromRGB(120, 255, 120), UDim2.new(0.5, math.random(90, 150), 0, 60), Vector2.new(200, 50))
+				Juice.floatText("+" .. Format.cash(diff), Color3.fromRGB(120, 255, 120), UDim2.new(0, math.random(200, 280), 1, -90), Vector2.new(200, 50))
 			elseif diff < 0 then
-				Juice.floatText("-" .. Format.cash(-diff), Color3.fromRGB(255, 110, 110), UDim2.new(0.5, math.random(90, 150), 0, 60))
+				Juice.floatText("-" .. Format.cash(-diff), Color3.fromRGB(255, 110, 110), UDim2.new(0, math.random(200, 280), 1, -90))
 			end
 			Juice.punch(cashFrame, if big then 0.2 else 0.04)
 			TweenService:Create(shownCash, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = cash }):Play()
@@ -136,20 +144,22 @@ function Hud.create(player: Player)
 		cpsLabel.Text = "+" .. Format.cash(player:GetAttribute("CashPerSecond") or 0) .. "/s"
 		local lungs = player:GetAttribute("Lungs") or 0
 		local limit = player:GetAttribute("LungLimit") or 1000
-		lungLabel.Text = "Lungs: " .. Format.number(lungs)
+		lungLabel.Text = "🫁 LUNGS"
+		local share
 		if limit < 0 then
-			barFill.Size = UDim2.fromScale(1, 1)
-			limitLabel.Text = "NO LIMIT"
+			share = 1
+			limitLabel.Text = Format.number(lungs) .. " (no limit)"
 		else
-			barFill.Size = UDim2.fromScale(math.clamp(lungs / limit, 0, 1), 1)
-			limitLabel.Text = if lungs >= limit then "FULL! Time to REBIRTH" else "Limit: " .. Format.number(limit)
+			share = math.clamp(lungs / limit, 0, 1)
+			limitLabel.Text = if lungs >= limit then "FULL! REBIRTH!" else Format.number(lungs) .. " / " .. Format.number(limit)
 		end
+		TweenService:Create(barFill, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(share, 1) }):Play()
 		barFill.BackgroundColor3 = if limit > 0 and lungs >= limit then Color3.fromRGB(255, 120, 220) else LUNG_BLUE
 		local luck = player:GetAttribute("Luck") or 1
-		infoLabel.Text = ("Luck x%.2f   🔄 %d"):format(luck, player:GetAttribute("Rebirths") or 0)
+		infoLabel.Text = ("Luck x%.2f    Rebirth %d"):format(luck, player:GetAttribute("Rebirths") or 0)
 		if lastLungs and lungs > lastLungs then
 			local gain = lungs - lastLungs
-			Juice.punch(lungFrame, 0.08)
+			Juice.punch(lungFrame, 0.04)
 			headPop("+" .. Format.number(gain), LUNG_BLUE)
 		end
 		if typeof(player:GetAttribute("Lungs")) == "number" then

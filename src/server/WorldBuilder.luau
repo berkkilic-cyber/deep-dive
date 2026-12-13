@@ -33,6 +33,16 @@ local function trainingArea(parent: Instance, result)
 	local spacing = 15
 	result.stations = {}
 	Build.sign(area, "🏋 TRAINING AREA 🏋", CFrame.new(0, HUB_TOP + 22, z + 10) * CFrame.Angles(0, 0, 0), Vector2.new(44, 8), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
+	-- a landmark you can see from anywhere in the hub: floating name + two light beams
+	local beacon = Build.part({ Name = "Beacon", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(0, HUB_TOP + 34, z + 6), Transparency = 1, CanCollide = false, Parent = area })
+	Build.label(beacon, "🏋 TRAINING 🏋", { offsetY = 0, size = UDim2.fromOffset(340, 70), color = Color3.fromRGB(255, 230, 90), maxDistance = 600 })
+	for _, side in { -1, 1 } do
+		Build.part({ Name = "Beam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(90, 2.5, 2.5), CFrame = CFrame.new(side * (#Config.STATIONS / 2 * spacing + 4), HUB_TOP + 45, z + 6) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(90, 220, 255), Material = Enum.Material.Neon, Transparency = 0.45, CanCollide = false, CastShadow = false, Parent = area })
+	end
+	-- a bright path from the spawn to the stations
+	for i = 0, 5 do
+		Build.part({ Name = "Path", Size = Vector3.new(8, 0.2, 4), CFrame = CFrame.new(0, HUB_TOP + 0.1, 46 + i * 5), Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 0.3, CanCollide = false, Parent = area })
+	end
 	local tiers = {
 		Color3.fromRGB(90, 200, 255), Color3.fromRGB(90, 230, 140), Color3.fromRGB(255, 220, 80), Color3.fromRGB(255, 150, 60),
 		Color3.fromRGB(255, 90, 120), Color3.fromRGB(200, 100, 255), Color3.fromRGB(120, 90, 255), Color3.fromRGB(255, 215, 0),
@@ -48,7 +58,7 @@ local function trainingArea(parent: Instance, result)
 		for _, side in { -1, 1 } do
 			Build.part({ Size = Vector3.new(1, 13, 1), CFrame = CFrame.new(x + side * 5.5, HUB_TOP + 7, z + 5.5), Color = Color3.fromRGB(60, 60, 75), Material = Enum.Material.Metal, Parent = model })
 		end
-		local need = if station.pass then "R$ PASS" elseif station.rebirths > 0 then ("🔄 %d Rebirths"):format(station.rebirths) else "FREE"
+		local need = if station.pass then "R$ PASS" elseif station.rebirths > 0 then ("%d Rebirths"):format(station.rebirths) else "FREE"
 		Build.sign(model, ("x%d\n%s"):format(station.mult, need), CFrame.new(x, HUB_TOP + 11, z + 5.5), Vector2.new(12, 5), Color3.fromRGB(20, 30, 50), color)
 		local light = Instance.new("PointLight")
 		light.Color = color
@@ -231,7 +241,7 @@ local function buildHub(root: Folder, result)
 		local cf = CFrame.new(size / 2 - 14, HUB_TOP, z) * CFrame.Angles(0, math.pi / 2, 0)
 		local need = if world.rebirths == 0 and world.lungs == 0
 			then "START HERE!"
-			else ("🔄 %d Rebirth%s\n%s Lungs"):format(world.rebirths, if world.rebirths == 1 then "" else "s", Format.number(world.lungs))
+			else ("%d Rebirth%s\n%s Lungs"):format(world.rebirths, if world.rebirths == 1 then "" else "s", Format.number(world.lungs))
 		portal(portals, cf, ("%s\n%s"):format(world.name:upper(), need), world.waterColor:Lerp(Color3.new(1, 1, 1), 0.3), world.id)
 	end
 	Build.sign(hub, "WORLDS  >", CFrame.new(size / 2 - 30, HUB_TOP + 4, 20) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(14, 4), Color3.fromRGB(30, 120, 80))
@@ -378,6 +388,14 @@ function WorldBuilder.build()
 	buildHub(root, result)
 	for _, world in Worlds.list do
 		buildWorld(root, world, result)
+	end
+	local centers = {}
+	for _, world in Worlds.list do
+		table.insert(centers, Worlds.center(world, Config).X)
+	end
+	local sceneryOk, sceneryErr = pcall(Decor.scenery, root, Config.HUB_SIZE, HUB_TOP, centers)
+	if not sceneryOk then
+		warn("[WorldBuilder] Scenery failed: " .. tostring(sceneryErr))
 	end
 	local ok, err = pcall(Decor.lighting)
 	if not ok then

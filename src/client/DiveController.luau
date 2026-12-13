@@ -556,7 +556,15 @@ function DiveController.init(hud, remotes: Folder)
 	-- Server events
 	------------------------------------------------------------------------
 	local function updateBag(cash: number, creatures: number)
-		bagLabel.Text = ("BAG: %s  +  %d creature%s"):format(Format.cash(cash), creatures, if creatures == 1 then "" else "s")
+		-- only what you actually have (no "$0" when you've only caught creatures)
+		local parts = {}
+		if cash > 0 then
+			table.insert(parts, "💰 " .. Format.cash(cash))
+		end
+		if creatures > 0 then
+			table.insert(parts, ("🐠 %d creature%s"):format(creatures, if creatures == 1 then "" else "s"))
+		end
+		bagLabel.Text = if #parts > 0 then "BAG:  " .. table.concat(parts, "   ") else ""
 	end
 
 	local onDiveStarted = remotes:WaitForChild("DiveStarted") :: RemoteEvent
@@ -706,7 +714,16 @@ function DiveController.init(hud, remotes: Folder)
 		baseShownAt = os.clock()
 		local shownAt = baseShownAt
 		baseButton.Visible = true
-		task.delay(30, function()
+		-- gone after 30 seconds, or as soon as you're back at the base (the hub island)
+		task.spawn(function()
+			while baseShownAt == shownAt and os.clock() - shownAt < 30 do
+				local r = root()
+				local reach = Config.HUB_SIZE / 2 + 20
+				if r and math.abs(r.Position.X) < reach and math.abs(r.Position.Z) < reach then
+					break
+				end
+				task.wait(0.25)
+			end
 			if baseShownAt == shownAt then
 				baseButton.Visible = false
 			end
@@ -732,8 +749,12 @@ function DiveController.init(hud, remotes: Folder)
 			hud.toast(("Lost %d item%s. Banked %s. Surface before your air runs out!"):format(info.lost, if info.lost == 1 then "" else "s", Format.cash(info.cash)), RED)
 		else
 			local got = #info.creatures
-			if info.cash > 0 or got > 0 then
+			if info.cash > 0 then
 				Juice.bigText("+" .. Format.cash(info.cash), Color3.fromRGB(120, 255, 120), { y = 0.3, hold = 1.2, width = 500 })
+			elseif got > 0 then
+				Juice.bigText(("+%d CREATURE%s!"):format(got, if got == 1 then "" else "S"), Color3.fromRGB(120, 220, 255), { y = 0.3, hold = 1.2, width = 560 })
+			end
+			if info.cash > 0 or got > 0 then
 				Juice.confetti(20 + got * 5)
 			end
 			local text = ("Dive done! %d treasure, %d creature%s, %dm deep"):format(info.treasures, got, if got == 1 then "" else "s", info.meters)

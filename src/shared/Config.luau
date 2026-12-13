@@ -45,6 +45,8 @@ Config.SURFACE_DEPTH = 1.5 -- and as surfaced once you're back above this depth
 Config.BASE_AIR = 10 -- seconds of air before the air tank bonus
 -- Air drains faster the deeper you are: at the very bottom it drains this many times faster.
 Config.DEEP_AIR_DRAIN = 2
+Config.WALK_SPEED = 16 -- on land
+Config.RUN_SPEED = 28 -- on land with RUN switched on
 Config.BASE_SWIM_SPEED = 16 -- studs per second (flippers multiply it)
 Config.RISE_SPEED = 9 -- how fast you float up when you let go of DIVE
 Config.GRAB_RANGE = 14 -- how close you must be to tap a treasure
@@ -132,7 +134,7 @@ Config.Codes = {
 -- Rebirth (see Formulas.rebirthMultiplier / lungLimit for the table)
 ----------------------------------------------------------------------------
 Config.MAX_REBIRTHS = 10
--- The rebirth icon (circular arrows). Leave as "" to use the 🔄 emoji, or paste an image id
+-- The rebirth icon. Leave as "" to use the built-in drawn arrow, or paste an image id
 -- like "rbxassetid://123456" from the Creator Store to use your own picture.
 Config.REBIRTH_ICON = ""
 
