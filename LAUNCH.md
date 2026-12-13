@@ -39,13 +39,14 @@ Worked out on paper from the numbers in the code. Not yet measured with real pla
 | Moment | Target | Why it should land there |
 |---|---|---|
 | First Lungs | 5 s | The free x1 station is about 30 studs from the spawn |
-| Tutorial training step done | 10 s | 10 Lungs at 3 per second |
+| Tutorial training step done | 10 s | 5 Lungs at 1 per second |
 | In the Lake water | 25 to 30 s | Lake portal is the closest portal; the dock is right at the arrival point |
 | First treasure and first catch | 30 to 40 s | 45% of a dive's loot appears within 45 studs of where you jump in, 75% within the depth you can reach; first creatures need 1 or 2 taps |
 | First cash | 40 to 45 s | Treasure pays the moment you surface |
 | First deposit in the aquarium | about 55 s | GO TO BASE lands a short walk in front of your own tank |
 | First upgrade (Snorkel, $300) | 1 to 1.5 min | One dive's treasure covers it |
-| First rebirth (1,000 Lungs) | 4 to 6 min | x1 station plus the Bathtub trainer ($2K) and bonus bubbles |
+| First rebirth (1,000 Lungs) | 6 to 10 min | 1 train per second (16 min if you only stand there with no gear); the Bathtub trainer ($2K) triples it and clicked bubbles roughly double it |
+| Later rebirths | 10 to 20 min each | Lung limits grow about 2.5x per rebirth; better stations, trainers and bubbles keep pace |
 
 After the tutorial a "NEXT:" line under the Lungs bar always shows the next goal.
 

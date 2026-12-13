@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v19"
+Config.VERSION = "v20"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
@@ -20,7 +20,7 @@ Config.AUTOSAVE_SECONDS = 60
 -- Training (Lungs)
 ----------------------------------------------------------------------------
 -- Lungs per tap = trainer power x rebirth multiplier x training spot bonus x boosts
-Config.AUTO_TRAINS_PER_SECOND = 3 -- the Auto Train pass (anywhere, x1)
+Config.AUTO_TRAINS_PER_SECOND = 1 -- the Auto Train pass (anywhere, x1)
 -- The training area in the hub: stand on a station and you train by yourself.
 -- Each station opens at a number of rebirths, or with a game pass (the R$ ones at the end).
 Config.STATIONS = {
@@ -33,11 +33,11 @@ Config.STATIONS = {
 	{ mult = 50, pass = "TrainX50" },
 	{ mult = 100, pass = "TrainX100" },
 }
-Config.STATION_TRAINS_PER_SECOND = 3 -- how fast a station trains you (like tapping 3 times a second)
+Config.STATION_TRAINS_PER_SECOND = 1 -- how fast a station trains you (trains per second). Higher = faster rebirths
 -- Bonus bubbles pop up while you train: click one for an instant boost.
 Config.BUBBLE_EVERY = { 3, 6 } -- seconds between bubbles (random in this range)
 Config.BUBBLE_LIFETIME = 5 -- seconds before a bubble pops by itself
-Config.BUBBLE_TRAINS = 5 -- a x2 bubble gives 2 x this many station trains, x10 gives 10 x
+Config.BUBBLE_TRAINS = 3 -- a x2 bubble gives 2 x this many station trains, x10 gives 10 x
 Config.BUBBLES = { { mult = 2, weight = 60 }, { mult = 4, weight = 30 }, { mult = 10, weight = 10 } }
 
 ----------------------------------------------------------------------------
