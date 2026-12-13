@@ -84,15 +84,19 @@ function DiveController.init(hud, remotes: Folder)
 	-- hold-to-dive button (right side, above the phone jump button). Shows as soon as you're
 	-- in a world's water, so you can push yourself under to start the dive.
 	local controls = UiKit.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = screen })
-	local diveButton = UiKit.button({
+	-- (a plain button: no squish animation, so pressing near its edge doesn't count as letting go)
+	local diveButton = UiKit.new("TextButton", {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -24, 1, -150),
 		Size = UDim2.fromOffset(120, 120),
 		Text = "DIVE",
+		Font = UiKit.FONT,
+		TextScaled = true,
+		TextColor3 = Color3.new(1, 1, 1),
 		BackgroundColor3 = Color3.fromRGB(30, 110, 220),
+		AutoButtonColor = false,
 		Parent = controls,
-	})
-	UiKit.corner(60).Parent = diveButton
+	}, { UiKit.corner(60), UiKit.stroke(3) })
 	local hint = UiKit.label({
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -100),
@@ -216,7 +220,7 @@ function DiveController.init(hud, remotes: Folder)
 		lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Line
 		lv.LineDirection = Vector3.new(0, 1, 0)
 		lv.LineVelocity = 0
-		lv.MaxForce = 40000
+		lv.MaxForce = math.huge -- stronger than the built-in swimming, which otherwise keeps you floating
 		lv.RelativeTo = Enum.ActuatorRelativeTo.World
 		lv.Parent = r
 		velocity = lv
@@ -387,17 +391,17 @@ function DiveController.init(hud, remotes: Folder)
 			holding = false
 		end
 	end)
-	diveButton.MouseButton1Down:Connect(function()
-		holding = true
+	-- the DIVE button: held while your finger / mouse button is down on it
+	local buttonInput: InputObject? = nil
+	diveButton.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			buttonInput = input
+			holding = true
+		end
 	end)
-	diveButton.MouseButton1Up:Connect(function()
-		holding = false
-	end)
-	diveButton.MouseLeave:Connect(function()
-		holding = false
-	end)
-	diveButton.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch then
+	UserInputService.InputEnded:Connect(function(input)
+		if buttonInput and (input == buttonInput or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			buttonInput = nil
 			holding = false
 		end
 	end)
@@ -434,9 +438,12 @@ function DiveController.init(hud, remotes: Folder)
 					if not velocity or velocity.Parent ~= r then
 						addVelocity()
 					end
+					local speed = -Formulas.swimSpeed(player:GetAttribute("Flippers") or 1)
 					if velocity then
-						velocity.LineVelocity = -Formulas.swimSpeed(player:GetAttribute("Flippers") or 1)
+						velocity.LineVelocity = speed
 					end
+					local v = r.AssemblyLinearVelocity
+					r.AssemblyLinearVelocity = Vector3.new(v.X, speed, v.Z)
 				elseif velocity then
 					removeVelocity()
 				end
@@ -494,6 +501,11 @@ function DiveController.init(hud, remotes: Folder)
 		end
 		if velocity then
 			velocity.LineVelocity = target
+		end
+		-- belt and braces: also set the speed directly (your own character is yours to move)
+		local v = r.AssemblyLinearVelocity
+		if holding or math.abs(v.Y - target) > 2 then
+			r.AssemblyLinearVelocity = Vector3.new(v.X, target, v.Z)
 		end
 		diveButton.BackgroundColor3 = if holding then Color3.fromRGB(20, 70, 170) else Color3.fromRGB(30, 110, 220)
 
@@ -650,6 +662,41 @@ function DiveController.init(hud, remotes: Folder)
 		end)
 	end)
 
+	-- "GO TO BASE" shows after every dive, so you can head back to your aquarium in one tap
+	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
+	local baseButton = UiKit.button({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -110),
+		Size = UDim2.fromOffset(240, 64),
+		Text = "GO TO BASE",
+		BackgroundColor3 = Color3.fromRGB(40, 170, 90),
+		Visible = false,
+		Parent = screen,
+	})
+	local baseShownAt = 0
+	baseButton.Activated:Connect(function()
+		baseButton.Visible = false
+		local ok, message = travel:InvokeServer("Hub")
+		if not ok and message ~= "" then
+			hud.toast(message, RED)
+			baseButton.Visible = true
+		end
+	end)
+	local function showBaseButton()
+		baseShownAt = os.clock()
+		local shownAt = baseShownAt
+		baseButton.Visible = true
+		task.delay(30, function()
+			if baseShownAt == shownAt then
+				baseButton.Visible = false
+			end
+		end)
+	end
+	onDiveStarted.OnClientEvent:Connect(function()
+		baseShownAt = 0
+		baseButton.Visible = false
+	end)
+
 	local onDiveEnded = remotes:WaitForChild("DiveEnded") :: RemoteEvent
 	onDiveEnded.OnClientEvent:Connect(function(info)
 		current = nil
@@ -689,6 +736,7 @@ function DiveController.init(hud, remotes: Folder)
 			end)
 		end
 		Juice.play("Jump", 0.6)
+		showBaseButton()
 	end)
 
 	player.CharacterAdded:Connect(function()
