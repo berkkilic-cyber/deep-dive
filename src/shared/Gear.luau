@@ -6,7 +6,7 @@ local Gear = {}
 
 Gear.Trainers = {
 	{ name = "Bucket of Water", icon = "🪣", power = 1, price = 0 },
-	{ name = "Bathtub", icon = "🛁", power = 3, price = 5000 },
+	{ name = "Bathtub", icon = "🛁", power = 3, price = 2000 },
 	{ name = "Swimming Pool", icon = "🏊", power = 10, price = 100000 },
 	{ name = "Diving Tank", icon = "🤿", power = 40, price = 2500000 },
 	{ name = "Pressure Chamber", icon = "⚙️", power = 150, price = 50000000 },
@@ -14,7 +14,7 @@ Gear.Trainers = {
 
 Gear.Tanks = {
 	{ name = "No Tank", icon = "💨", air = 0, price = 0 },
-	{ name = "Snorkel", icon = "🤿", air = 8, price = 1000 },
+	{ name = "Snorkel", icon = "🤿", air = 8, price = 300 },
 	{ name = "Small Tank", icon = "🧯", air = 18, price = 15000 },
 	{ name = "Scuba Tank", icon = "🛢️", air = 32, price = 250000 },
 	{ name = "Twin Tanks", icon = "⛽", air = 55, price = 5000000 },
@@ -23,7 +23,7 @@ Gear.Tanks = {
 
 Gear.Flippers = {
 	{ name = "Bare Feet", icon = "🦶", speed = 1, price = 0 },
-	{ name = "Rubber Flippers", icon = "🩴", speed = 1.2, price = 1500 },
+	{ name = "Rubber Flippers", icon = "🩴", speed = 1.2, price = 600 },
 	{ name = "Pro Flippers", icon = "🐸", speed = 1.45, price = 25000 },
 	{ name = "Jet Flippers", icon = "🚀", speed = 1.75, price = 400000 },
 	{ name = "Turbo Fins", icon = "⚡", speed = 2.1, price = 8000000 },
@@ -32,7 +32,7 @@ Gear.Flippers = {
 
 Gear.Harpoons = {
 	{ name = "Stick Spear", icon = "🥢", power = 1, range = 30, luck = 1, price = 0 },
-	{ name = "Hand Harpoon", icon = "🪝", power = 3, range = 36, luck = 1.1, price = 2500 },
+	{ name = "Hand Harpoon", icon = "🪝", power = 3, range = 36, luck = 1.1, price = 1000 },
 	{ name = "Spear Gun", icon = "🔫", power = 8, range = 44, luck = 1.2, price = 40000 },
 	{ name = "Pro Harpoon", icon = "🎯", power = 20, range = 54, luck = 1.35, price = 600000 },
 	{ name = "Laser Harpoon", icon = "🔆", power = 50, range = 66, luck = 1.5, price = 12000000 },

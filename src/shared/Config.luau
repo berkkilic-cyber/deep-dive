@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v17"
+Config.VERSION = "v19"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
@@ -55,6 +55,11 @@ Config.BASE_SWIM_SPEED = 16 -- studs per second (flippers multiply it)
 Config.RISE_SPEED = 11 -- how fast you float up when you let go of DIVE
 Config.GRAB_RANGE = 14 -- how close you must be to tap a treasure
 Config.AUTO_GRAB_RANGE = 5 -- swim right into treasure and it's grabbed for you
+-- Where a dive's loot appears: this share within the depth your Lungs reach, and this
+-- share within LOOT_NEAR_RANGE studs (sideways) of where you jumped in.
+Config.LOOT_REACHABLE_SHARE = 0.75
+Config.LOOT_NEAR_SHARE = 0.45
+Config.LOOT_NEAR_RANGE = 45
 Config.TREASURES_PER_DIVE = 28
 Config.CREATURES_PER_DIVE = 20
 -- Out of air: you black out and drop this share of the dive's loot.

@@ -407,6 +407,7 @@ function DiveController.init(hud, remotes: Folder)
 	-- Every frame while diving
 	------------------------------------------------------------------------
 	local localAir = 0
+	local lastDiveEnd = 0
 	-- in a world's water but not diving yet: DIVE pushes you under to start
 	local function preDive(): boolean
 		local r = root()
@@ -431,7 +432,10 @@ function DiveController.init(hud, remotes: Folder)
 				-- out of the water (or not in a world's water): the next jump in starts a dive
 				local character = player.Character
 				local hum = character and character:FindFirstChildOfClass("Humanoid")
-				if hum and hum:GetState() ~= Enum.HumanoidStateType.Swimming then
+				-- (only once you really stand on something: bobbing at the surface after a dive
+				-- must never pull you back under by itself)
+				local floor = hum and hum.FloorMaterial
+				if hum and floor ~= Enum.Material.Air and floor ~= Enum.Material.Water and os.clock() - lastDiveEnd > 1.5 then
 					armed = true
 				end
 			end
@@ -704,7 +708,7 @@ function DiveController.init(hud, remotes: Folder)
 	local baseShownAt = 0
 	baseButton.Activated:Connect(function()
 		baseButton.Visible = false
-		local ok, message = travel:InvokeServer("Hub")
+		local ok, message = travel:InvokeServer("Base")
 		if not ok and message ~= "" then
 			hud.toast(message, RED)
 			baseButton.Visible = true
@@ -714,9 +718,9 @@ function DiveController.init(hud, remotes: Folder)
 		baseShownAt = os.clock()
 		local shownAt = baseShownAt
 		baseButton.Visible = true
-		-- gone after 30 seconds, or as soon as you're back at the base (the hub island)
+		-- gone after 90 seconds, or as soon as you're back at the base (the hub island)
 		task.spawn(function()
-			while baseShownAt == shownAt and os.clock() - shownAt < 30 do
+			while baseShownAt == shownAt and os.clock() - shownAt < 90 do
 				local r = root()
 				local reach = Config.HUB_SIZE / 2 + 20
 				if r and math.abs(r.Position.X) < reach and math.abs(r.Position.Z) < reach then
@@ -737,6 +741,8 @@ function DiveController.init(hud, remotes: Folder)
 	local onDiveEnded = remotes:WaitForChild("DiveEnded") :: RemoteEvent
 	onDiveEnded.OnClientEvent:Connect(function(info)
 		current = nil
+		armed = false -- stay at the surface until you tap DIVE! or climb out and jump in again
+		lastDiveEnd = os.clock()
 		clearLoot()
 		removeVelocity()
 		diveUi.Visible = false

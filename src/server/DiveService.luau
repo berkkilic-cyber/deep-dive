@@ -107,7 +107,10 @@ local function pickDef(list, share: number, rng: Random)
 	return eligible[#eligible]
 end
 
-local function makeSpawns(world, place, harpoonLevel: number)
+-- Most loot is put where this diver can actually get it: within the depth their Lungs
+-- allow, and a good share of it close to where they jumped in. The rest sits deeper and
+-- further away, as something to come back for.
+local function makeSpawns(world, place, harpoonLevel: number, depthLimit: number, origin: Vector3)
 	local rng = Random.new()
 	local spawns = {}
 	local forClient = {}
@@ -116,12 +119,20 @@ local function makeSpawns(world, place, harpoonLevel: number)
 		for _ = 1, 6 do
 			local x = place.center.X + rng:NextNumber(-place.half + margin, place.half - margin)
 			local z = rng:NextNumber(-place.half + margin, place.half - margin)
+			if rng:NextNumber() < Config.LOOT_NEAR_SHARE then
+				x = math.clamp(origin.X + rng:NextNumber(-Config.LOOT_NEAR_RANGE, Config.LOOT_NEAR_RANGE), place.center.X - place.half + margin, place.center.X + place.half - margin)
+				z = math.clamp(origin.Z + rng:NextNumber(-Config.LOOT_NEAR_RANGE, Config.LOOT_NEAR_RANGE), -place.half + margin, place.half - margin)
+			end
 			local bottom = floorY(x, z) or (Config.WATER_LEVEL - world.depth)
 			local top = Config.WATER_LEVEL - 4
 			if top - bottom > 4 then
 				-- a little more loot deeper down
 				local t = math.sqrt(rng:NextNumber())
 				local y = top - (top - (bottom + 2)) * t
+				if rng:NextNumber() < Config.LOOT_REACHABLE_SHARE then
+					local deepest = math.max(bottom + 2, Config.WATER_LEVEL - depthLimit + 1)
+					y = top - (top - deepest) * t
+				end
 				local share = math.clamp((Config.WATER_LEVEL - y) / world.depth, 0, 1)
 				return Vector3.new(x, y, z), share
 			end
@@ -173,7 +184,8 @@ end
 local function startDive(player: Player, data, world)
 	local place = worldPlaces[world.id]
 	local maxAir = Formulas.airSeconds(data.tank)
-	local spawns, forClient = makeSpawns(world, place, data.harpoon)
+	local diver = root(player)
+	local spawns, forClient = makeSpawns(world, place, data.harpoon, Formulas.depthLimit(world, data.lungs), if diver then diver.Position else Vector3.new(place.center.X, 0, 0))
 	local dive = {
 		id = HttpService:GenerateGUID(false),
 		world = world,

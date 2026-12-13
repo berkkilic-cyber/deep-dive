@@ -10,6 +10,7 @@ local DataService = require(script.Parent.DataService)
 local DiveService = require(script.Parent.DiveService)
 
 local TrainingService = require(script.Parent.TrainingService)
+local AquariumService = require(script.Parent.AquariumService)
 
 local TravelService = {}
 
@@ -49,6 +50,11 @@ function TravelService.travel(player: Player, target): (boolean, string)
 		local front = stall.Position + Vector3.new(0, 3.5, 11)
 		character:PivotTo(CFrame.lookAt(front, Vector3.new(stall.Position.X, front.Y, stall.Position.Z)))
 		return true, ""
+	end
+	if target == "Base" then
+		-- a short walk in front of your own aquarium (so you still carry your catch in)
+		character:PivotTo(AquariumService.baseSpot(player) or hubSpawn)
+		return true, "Back at your base"
 	end
 	if target == "Hub" then
 		character:PivotTo(hubSpawn)

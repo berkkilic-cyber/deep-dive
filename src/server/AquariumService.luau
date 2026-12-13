@@ -263,6 +263,17 @@ function AquariumService.release(player: Player)
 	byPlayer[player] = nil
 end
 
+-- A spot a short walk in front of this player's own tank, facing it (where GO TO BASE lands).
+function AquariumService.baseSpot(player: Player): CFrame?
+	local plot = byPlayer[player]
+	if not plot then
+		return nil
+	end
+	local tank: Vector3 = plot.tankCenter.Position
+	local stand = Vector3.new(tank.X, plot.model.PrimaryPart.Position.Y + 3.5, tank.Z + 34)
+	return CFrame.lookAt(stand, Vector3.new(tank.X, stand.Y, tank.Z))
+end
+
 -- Adds a caught creature. Returns "placed", "swapped" (pushed the weakest out) or "sold".
 function AquariumService.add(_player: Player, data, entry): string
 	local slots = PlayerState.aquariumSlots(data)

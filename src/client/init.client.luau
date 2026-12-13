@@ -21,6 +21,7 @@ local Visit = require(script.Visit)
 local Settings = require(script.Settings)
 local WorldFx = require(script.WorldFx)
 local Tutorial = require(script.Tutorial)
+local Goal = require(script.Goal)
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -132,6 +133,7 @@ Codes.init(hud, remotes, codesButton)
 Visit.init(player, hud, remotes, visitButton)
 Settings.init(hud, settingsButton)
 WorldFx.init(hud, remotes)
+Goal.init(player, hud)
 Tutorial.init(hud, remotes, { rebirth = rebirthButton, dive = dive })
 
 -- the left buttons get out of the way while you dive (so you can see)

@@ -32,13 +32,30 @@ discovery facts: https://create.roblox.com/docs/discovery
 6. Watch Creator Hub > Analytics > Acquisition > Home Recommendations to see which
    signal is holding the game back.
 
-## First-session flow today, and what is still weak
+## First-session timings we are aiming for
 
-- Train on the x1 station (10 Lungs), walk into the Lake portal, dive, grab treasure, catch a
-  creature, carry it home, buy the Snorkel, learn about rebirth. A tutorial arrow covers each step.
-- Weak: the walk from spawn to the station, then to the portal, then back to the tank is a lot
-  of walking before the first reward. Consider shortening distances or auto-running.
-- Weak: nothing has been playtested with real new players, so the timing of the first
-  catch and first upgrade is a guess.
-- Weak: no game icon or thumbnails exist yet.
-- Weak: after the tutorial ends there is no always-on "next goal" line on screen.
+Worked out on paper from the numbers in the code. Not yet measured with real players.
+
+| Moment | Target | Why it should land there |
+|---|---|---|
+| First Lungs | 5 s | The free x1 station is about 30 studs from the spawn |
+| Tutorial training step done | 10 s | 10 Lungs at 3 per second |
+| In the Lake water | 25 to 30 s | Lake portal is the closest portal; the dock is right at the arrival point |
+| First treasure and first catch | 30 to 40 s | 45% of a dive's loot appears within 45 studs of where you jump in, 75% within the depth you can reach; first creatures need 1 or 2 taps |
+| First cash | 40 to 45 s | Treasure pays the moment you surface |
+| First deposit in the aquarium | about 55 s | GO TO BASE lands a short walk in front of your own tank |
+| First upgrade (Snorkel, $300) | 1 to 1.5 min | One dive's treasure covers it |
+| First rebirth (1,000 Lungs) | 4 to 6 min | x1 station plus the Bathtub trainer ($2K) and bonus bubbles |
+
+After the tutorial a "NEXT:" line under the Lungs bar always shows the next goal.
+
+## Store art
+
+Draft icon and thumbnails are in `art/` (icon-512.png, thumbnail-1.png, thumbnail-2.png),
+drawn by `art/make_art.py`. Upload them in Creator Hub > your game > Configure > Icon / Thumbnails.
+
+## Still weak
+
+- Nothing has been playtested with real new players, so the timings above are a plan.
+- The store art is simple drawn art, not screenshots of the real game. Replace or test
+  against in-game screenshots once the game looks final.

@@ -492,10 +492,10 @@ function Decor.scenery(parent: Instance, hubSize: number, hubTop: number, worldC
 	local flowers = { Color3.fromRGB(255, 90, 130), Color3.fromRGB(255, 220, 70), Color3.fromRGB(190, 110, 255), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 150, 60) }
 	local function clear(x: number, z: number): boolean
 		-- keep paths, the training area, shop, portals and aquariums free
-		if math.abs(x) < 70 and z > 30 and z < 100 then
+		if x > -92 and x < 62 and z > 28 and z < 100 then
 			return false
 		end
-		if math.abs(x) < 16 or z < -56 or x > reach - 34 or x < -reach + 52 then
+		if math.abs(x) < 16 or z < -28 or x > reach - 46 or x < -reach + 52 then
 			return false
 		end
 		if math.abs(x - 45) < 16 and math.abs(z - 20) < 14 then
@@ -524,7 +524,7 @@ function Decor.scenery(parent: Instance, hubSize: number, hubTop: number, worldC
 		end
 	end
 	-- lamp posts along the middle path and beside the training area
-	for _, spot in { Vector3.new(-12, 0, 0), Vector3.new(12, 0, 0), Vector3.new(-12, 0, -45), Vector3.new(12, 0, -45), Vector3.new(-66, 0, 62), Vector3.new(66, 0, 62) } do
+	for _, spot in { Vector3.new(-12, 0, 0), Vector3.new(12, 0, 0), Vector3.new(-12, 0, -22), Vector3.new(12, 0, -22), Vector3.new(-90, 0, 62), Vector3.new(26, 0, 62) } do
 		part(scenery, { Size = Vector3.new(0.8, 12, 0.8), CFrame = CFrame.new(spot.X, hubTop + 6, spot.Z), Color = Color3.fromRGB(50, 50, 60), Material = Enum.Material.Metal, CanCollide = true })
 		local lamp = part(scenery, { Shape = Enum.PartType.Ball, Size = Vector3.one * 2.6, CFrame = CFrame.new(spot.X, hubTop + 12.6, spot.Z), Color = Color3.fromRGB(255, 240, 170), Material = Enum.Material.Neon })
 		local light = Instance.new("PointLight")

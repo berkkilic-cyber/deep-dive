@@ -28,21 +28,23 @@ end
 -- The training area: 8 stations side by side (see Config.STATIONS). Stand on one to train.
 local function trainingArea(parent: Instance, result)
 	local area = folder("TrainingArea", parent)
-	local z = 80
-	local spacing = 15
+	-- right next to the spawn: the free x1 station is the closest one, the rest go west
+	local z = 66
+	local spacing = 13
+	local firstX = 14
+	local midX = firstX - (#Config.STATIONS - 1) * spacing / 2
 	result.stations = {}
-	Build.sign(area, "🏋 TRAINING AREA 🏋", CFrame.new(0, HUB_TOP + 22, z + 10) * CFrame.Angles(0, 0, 0), Vector2.new(44, 8), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
+	Build.sign(area, "🏋 TRAINING AREA 🏋", CFrame.new(midX, HUB_TOP + 22, z + 10) * CFrame.Angles(0, 0, 0), Vector2.new(44, 8), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
 	-- a landmark you can see from anywhere in the hub: floating name + two light beams
-	local beacon = Build.part({ Name = "Beacon", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(0, HUB_TOP + 34, z + 6), Transparency = 1, CanCollide = false, Parent = area })
+	local beacon = Build.part({ Name = "Beacon", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(midX, HUB_TOP + 34, z + 6), Transparency = 1, CanCollide = false, Parent = area })
 	Build.label(beacon, "🏋 TRAINING 🏋", { offsetY = 0, size = UDim2.fromOffset(340, 70), color = Color3.fromRGB(255, 230, 90), maxDistance = 600 })
 	for _, side in { -1, 1 } do
-		Build.part({ Name = "Beam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(90, 2.5, 2.5), CFrame = CFrame.new(side * (#Config.STATIONS / 2 * spacing + 4), HUB_TOP + 45, z + 6) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(90, 220, 255), Material = Enum.Material.Neon, Transparency = 0.45, CanCollide = false, CastShadow = false, Parent = area })
+		Build.part({ Name = "Beam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(90, 2.5, 2.5), CFrame = CFrame.new(midX + side * (#Config.STATIONS / 2 * spacing + 4), HUB_TOP + 45, z + 6) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(90, 220, 255), Material = Enum.Material.Neon, Transparency = 0.45, CanCollide = false, CastShadow = false, Parent = area })
 	end
 	-- a bright path from the spawn to the stations
 	-- (it leads to the FREE x1 station at the left end of the row, not to the locked ones)
-	local firstX = (1 - (#Config.STATIONS + 1) / 2) * spacing
-	local from, to = Vector3.new(0, HUB_TOP + 0.1, 48), Vector3.new(firstX, HUB_TOP + 0.1, z - 8)
-	local steps = 12
+	local from, to = Vector3.new(36, HUB_TOP + 0.1, 48), Vector3.new(firstX, HUB_TOP + 0.1, z - 8)
+	local steps = 5
 	for i = 0, steps do
 		local p = from:Lerp(to, i / steps)
 		Build.part({ Name = "Path", Size = Vector3.new(6, 0.2, 3.4), CFrame = CFrame.lookAt(p, p + (to - from)) * CFrame.Angles(0, math.pi / 2, 0), Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 0.3, CanCollide = false, Parent = area })
@@ -54,7 +56,7 @@ local function trainingArea(parent: Instance, result)
 		Color3.fromRGB(255, 90, 120), Color3.fromRGB(200, 100, 255), Color3.fromRGB(120, 90, 255), Color3.fromRGB(255, 215, 0),
 	}
 	for i, station in Config.STATIONS do
-		local x = (i - (#Config.STATIONS + 1) / 2) * spacing
+		local x = firstX - (i - 1) * spacing
 		local color = tiers[i] or Color3.new(1, 1, 1)
 		local model = Instance.new("Model")
 		model.Name = "Station" .. i
@@ -145,24 +147,24 @@ local function buildHub(root: Folder, result)
 	spawn.Name = "HubSpawn"
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(12, 1, 12)
-	spawn.CFrame = CFrame.new(0, HUB_TOP + 0.5, 40)
+	spawn.CFrame = CFrame.new(40, HUB_TOP + 0.5, 40)
 	spawn.Color = Color3.fromRGB(80, 200, 255)
 	spawn.Material = Enum.Material.Neon
 	spawn.Transparency = 0.3
 	spawn.Duration = 0
 	spawn.Parent = hub
-	result.hubSpawn = CFrame.new(0, HUB_TOP + 4, 40)
+	result.hubSpawn = CFrame.new(40, HUB_TOP + 4, 40)
 
-	Build.sign(hub, Config.Text.GameName:upper(), CFrame.new(0, HUB_TOP + 18, -30) * CFrame.Angles(0, math.pi, 0), Vector2.new(40, 10), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
+	Build.sign(hub, Config.Text.GameName:upper(), CFrame.new(0, HUB_TOP + 30, -72) * CFrame.Angles(0, math.pi, 0), Vector2.new(40, 10), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
 
 	-- aquarium plots, side by side along the north edge
 	local plots = folder("Plots", hub)
 	result.plots = {}
 	local count = Config.MAX_PLAYERS
-	local spacing = 30
+	local spacing = 29
 	for i = 1, count do
 		local x = (i - (count + 1) / 2) * spacing
-		local base = CFrame.new(x, HUB_TOP, -78)
+		local base = CFrame.new(x, HUB_TOP, -50)
 		local model = Instance.new("Model")
 		model.Name = "Plot" .. i
 		local floor = Build.part({ Name = "Base", Size = Vector3.new(28, 1, 26), CFrame = base * CFrame.new(0, 0.5, 0), Color = Color3.fromRGB(70, 90, 120), Material = Enum.Material.WoodPlanks, Parent = model })
@@ -231,14 +233,15 @@ local function buildHub(root: Folder, result)
 	-- portals to every world along the east edge
 	local portals = folder("Portals", hub)
 	for i, world in Worlds.list do
-		local z = -44 + (i - 1) * 24
-		local cf = CFrame.new(size / 2 - 14, HUB_TOP, z) * CFrame.Angles(0, math.pi / 2, 0)
+		-- the Lake (the first world) is the closest portal to the spawn
+		local z = 20 + (i - 1) * 16
+		local cf = CFrame.new(size / 2 - 30, HUB_TOP, z) * CFrame.Angles(0, math.pi / 2, 0)
 		local need = if world.rebirths == 0 and world.lungs == 0
 			then "START HERE!"
 			else ("%d Rebirth%s\n%s Lungs"):format(world.rebirths, if world.rebirths == 1 then "" else "s", Format.number(world.lungs))
 		portal(portals, cf, ("%s\n%s"):format(world.name:upper(), need), world.waterColor:Lerp(Color3.new(1, 1, 1), 0.3), world.id)
 	end
-	Build.sign(hub, "WORLDS  >", CFrame.new(size / 2 - 30, HUB_TOP + 4, 20) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(14, 4), Color3.fromRGB(30, 120, 80))
+	Build.sign(hub, "WORLDS  >", CFrame.new(size / 2 - 44, HUB_TOP + 4, 2) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(14, 4), Color3.fromRGB(30, 120, 80))
 
 	-- leaderboards along the south edge
 	result.boards = {}
