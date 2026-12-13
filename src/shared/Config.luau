@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v16"
+Config.VERSION = "v17"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"

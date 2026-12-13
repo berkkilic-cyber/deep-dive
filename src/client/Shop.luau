@@ -16,7 +16,7 @@ local ATTRIBUTE = { trainer = "Trainer", tank = "Tank", flippers = "Flippers", h
 
 function Shop.init(player: Player, hud, remotes: Folder)
 	local buyGear = remotes:WaitForChild("BuyGear") :: RemoteFunction
-	local panel = UiKit.panel(hud.screen, "DIVE SHOP", Vector2.new(560, 470))
+	local panel = UiKit.panel(hud.screen, "DIVE SHOP", Vector2.new(620, 500))
 	local tabs = UiKit.new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
 	UiKit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
 	local listHolder = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 1, -54), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
@@ -43,7 +43,7 @@ function Shop.init(player: Player, hud, remotes: Folder)
 			local nextOne = i == level + 1
 			local buttonText = if owned then (if i == level then "EQUIPPED" else "OWNED") elseif nextOne then Format.cash(item.price) else "LOCKED"
 			local color = if owned then Color3.fromRGB(110, 110, 120) elseif nextOne and cash >= item.price then Color3.fromRGB(60, 180, 75) elseif nextOne then Color3.fromRGB(200, 140, 40) else Color3.fromRGB(80, 80, 90)
-			local row = UiKit.row(list, i, item.name, Gear.describe(kind.key, item), buttonText, color)
+			local row = UiKit.row(list, i, item.name, Gear.describe(kind.key, item), buttonText, color, item.icon, UiKit.TIER_COLORS[math.min(i, #UiKit.TIER_COLORS)])
 			if nextOne then
 				row.button.Activated:Connect(function()
 					local ok, message = buyGear:InvokeServer(kind.key, i)
@@ -64,6 +64,7 @@ function Shop.init(player: Player, hud, remotes: Folder)
 
 	for _, kind in Gear.Kinds do
 		local b = UiKit.button({ Size = UDim2.new(0.25, -5, 1, 0), Text = kind.title, ZIndex = 32, Parent = tabs })
+		UiKit.tabPadding(b)
 		tabButtons[kind.key] = b
 		b.Activated:Connect(function()
 			currentKind = kind.key

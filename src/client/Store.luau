@@ -109,7 +109,7 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 	------------------------------------------------------------------------
 	-- SHOP panel: two tabs
 	------------------------------------------------------------------------
-	local panel = UiKit.panel(hud.screen, "SHOP", Vector2.new(600, 540), GREEN)
+	local panel = UiKit.panel(hud.screen, "SHOP", Vector2.new(640, 560), GREEN)
 	local tabs = UiKit.new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
 	UiKit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
 	local listHolder = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 1, -112), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
@@ -151,7 +151,7 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 						info = "+" .. Format.cash(amount) .. " right now. " .. info
 					end
 					local forSale = product.id ~= 0
-					local row = UiKit.row(list, order, (product.icon or "") .. " " .. product.text, info, if forSale then "..." else "SOON", if forSale then GREEN else GREY)
+					local row = UiKit.row(list, order, product.text, info, if forSale then "..." else "SOON", if forSale then GREEN else GREY, product.icon or "💎", Color3.fromRGB(255, 190, 40))
 					row.button.Activated:Connect(function()
 						buyProduct(key)
 					end)
@@ -167,7 +167,7 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 				local owned = ownsPass(name)
 				local forSale = id ~= 0
 				local text = if owned then "OWNED" elseif forSale then "..." else "SOON"
-				local row = UiKit.row(list, order, (Config.GamePassIcon[name] or "") .. " " .. Config.GamePassText[name], Config.GamePassInfo[name], text, if owned or not forSale then GREY else GREEN)
+				local row = UiKit.row(list, order, Config.GamePassText[name], Config.GamePassInfo[name], text, if owned or not forSale then GREY else GREEN, Config.GamePassIcon[name] or "⭐", Color3.fromRGB(170, 90, 255))
 				if not owned then
 					row.button.Activated:Connect(function()
 						buyPass(name)
@@ -192,6 +192,7 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 	end
 	for _, tab in { { key = "items", title = "💰 CASH & BOOSTS" }, { key = "passes", title = "⭐ PASSES (forever)" } } do
 		local b = UiKit.button({ Size = UDim2.new(0.5, -3, 1, 0), Text = tab.title, ZIndex = 32, Parent = tabs })
+		UiKit.tabPadding(b)
 		tabButtons[tab.key] = b
 		b.Activated:Connect(function()
 			currentTab = tab.key
