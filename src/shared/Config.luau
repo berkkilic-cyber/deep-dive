@@ -8,6 +8,10 @@ Config.Text = {
 	StatName = "Lungs",
 }
 
+-- Shown small in the bottom right corner of the screen, so you can tell which build you
+-- are playing. Bumped with every update.
+Config.VERSION = "v15"
+
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
 Config.AUTOSAVE_SECONDS = 60

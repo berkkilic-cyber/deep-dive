@@ -171,6 +171,19 @@ function Hud.create(player: Player)
 	end
 	refresh()
 
+	-- which build this is (so an old copy is easy to spot)
+	local version = UiKit.label({
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -6, 1, -4),
+		Size = UDim2.fromOffset(90, 18),
+		Text = "Deep Dive " .. tostring(Config.VERSION),
+		TextColor3 = Color3.fromRGB(220, 230, 255),
+		TextTransparency = 0.3,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = screen,
+	})
+	version.Name = "Version"
+
 	return { screen = screen, toast = toast, headPop = headPop, lungFrame = lungFrame }
 end
 

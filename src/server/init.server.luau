@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Remotes = require(script.Remotes)
 local AssetLoader = require(script.AssetLoader)
 local WorldBuilder = require(script.WorldBuilder)
@@ -68,7 +69,7 @@ end)
 start("Visit", function()
 	VisitService.init(remotes)
 end)
-print(("[DeepDive] Server ready: %d training stations, %d aquarium plots."):format(#world.stations, #world.plots))
+print(("[DeepDive] %s server ready: %d training stations, %d aquarium plots."):format(tostring(Config.VERSION), #world.stations, #world.plots))
 
 -- the tutorial just saves how far you got
 remotes.TutorialProgress.OnServerEvent:Connect(function(player, step)
