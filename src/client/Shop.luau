@@ -71,7 +71,19 @@ function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
 	end
 
 	panel.opened:Connect(render)
-	button.Activated:Connect(panel.toggle)
+	-- the SHOP button walks you over to the stall in the hub, then opens the shop there
+	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
+	button.Activated:Connect(function()
+		if panel.frame and panel.frame.Visible then
+			panel.toggle()
+			return
+		end
+		local ok, message = travel:InvokeServer("Shop")
+		if not ok and message and message ~= "" then
+			hud.toast(message, Color3.fromRGB(255, 120, 120))
+		end
+		panel.show()
+	end)
 	for _, name in { "Cash", "Trainer", "Tank", "Flippers", "Harpoon" } do
 		player:GetAttributeChangedSignal(name):Connect(function()
 			if panel.frame.Visible and name ~= "Cash" then
@@ -80,13 +92,10 @@ function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
 		end)
 	end
 
-	-- the shop stall in the hub opens it too
-	task.spawn(function()
-		local world = workspace:WaitForChild("World", 30)
-		local stall = world and world:FindFirstChild("ShopStall", true)
-		local prompt = stall and stall:FindFirstChild("ShopPrompt")
-		if prompt and prompt:IsA("ProximityPrompt") then
-			prompt.Triggered:Connect(panel.show)
+	-- the shop stall in the hub opens it too (works whenever the stall's prompt is used)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, who)
+		if who == player and prompt.Name == "ShopPrompt" then
+			panel.show()
 		end
 	end)
 

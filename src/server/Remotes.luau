@@ -7,7 +7,8 @@ local Remotes = {}
 local EVENTS = {
 	"Notify", -- server -> client: (text, color?) small toast message
 	"Announce", -- server -> all: ({ text, rarity, mutation }) big rare-catch banner
-	"Train", -- client -> server: () one tap of TRAIN
+	"TrainBubble", -- server -> client: (id, mult) a bonus bubble popped up at your station
+	"PopBubble", -- client -> server: (id) you clicked a bonus bubble
 	"SetAutoTrain", -- client -> server: (on) switch the Auto Train pass on/off
 	"DiveStarted", -- server -> client: (info) you went under: spawns, air, depth limit...
 	"DiveAir", -- server -> client: (air, maxAir) the real air left (the bar follows it)

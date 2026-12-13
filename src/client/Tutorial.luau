@@ -61,11 +61,10 @@ local function lakeDock(): BasePart?
 	return if sign and sign:IsA("BasePart") then sign else nil
 end
 
-local function hubPool(): BasePart?
+local function firstStation(): BasePart?
 	local w = world()
-	local hub = w and w:FindFirstChild("Hub")
-	local pool = hub and hub:FindFirstChild("TrainingPool")
-	return if pool and pool:IsA("Model") then pool.PrimaryPart else nil
+	local station = w and w:FindFirstChild("Station1", true)
+	return if station and station:IsA("Model") then station.PrimaryPart else nil
 end
 
 local function shopStall(): BasePart?
@@ -113,13 +112,11 @@ function Tutorial.init(hud, remotes: Folder, ui)
 	local STEPS = {
 		{
 			text = function()
-				local where = if ui.train.Visible then "Tap TRAIN" else "Go to the TRAINING POOL (tap GO TRAIN), then tap TRAIN"
+				local where = if attr("Station") > 0 then "You're training! Click the bubbles for a boost" else "Stand on the x1 TRAINING STATION (or tap TRAIN)"
 				return ("%s to grow your LUNGS! (%d/10)"):format(where, math.min(attr("Lungs"), 10))
 			end,
-			part = hubPool,
-			button = function()
-				return if ui.train.Visible then ui.train else ui.goTrain
-			end,
+			part = firstStation,
+			button = ui.train,
 			done = function()
 				return attr("Lungs") >= 10
 			end,

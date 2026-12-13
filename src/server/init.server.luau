@@ -26,7 +26,7 @@ local world = WorldBuilder.build()
 
 DataService.init()
 AquariumService.init(world.plots, remotes)
-TrainingService.init(world.trainingSpots, remotes)
+TrainingService.init(world.stations, remotes)
 DiveService.init(remotes, world.worlds, world.hubSpawn)
 ShopService.init(remotes)
 TravelService.init(remotes, world.worlds, world.hubSpawn)

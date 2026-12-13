@@ -72,7 +72,7 @@ Codes.init(hud, remotes, codesButton)
 Visit.init(player, hud, remotes, visitButton)
 Settings.init(hud, settingsButton)
 WorldFx.init(hud, remotes)
-Tutorial.init(hud, remotes, { train = train.button, goTrain = train.goTrain, shop = shopButton, rebirth = rebirthButton, dive = dive })
+Tutorial.init(hud, remotes, { train = train.button, shop = shopButton, rebirth = rebirthButton, dive = dive })
 
 -- the left buttons get out of the way while you dive (so you can see)
 local sideButtons = { shopButton, aquariumButton, worldsButton, rebirthButton, bookButton, visitButton, storeButton, codesButton }

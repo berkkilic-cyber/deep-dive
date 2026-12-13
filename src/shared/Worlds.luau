@@ -2,7 +2,7 @@
 -- A world opens when you have `rebirths` rebirths AND `lungs` Lungs.
 -- fullDepthLungs: Lungs needed to reach the very bottom (less Lungs = you stop higher up).
 -- lootMult: how much more everything is worth here than in the Lake.
--- trainMult: the bonus of this world's training pool (x2 at 2 rebirths, x4 at 4, ...).
+-- trainMult: not used any more (training happens at the stations in the hub, see Config.STATIONS).
 --
 -- Creatures (go in your aquarium, earn $/s):
 --   income = base $/s, toughness = harpoon taps needed with the first harpoon,
@@ -102,7 +102,7 @@ Worlds.list = {
 			{ id = "SeaTurtle", name = "Sea Turtle", income = 8, toughness = 24, minDepth = 0.7, shape = "turtle", length = 6, color = c(80, 160, 90) },
 		},
 		treasures = {
-			{ id = "Seashell", name = "Seashell", value = 5, minDepth = 0, shape = "shell", color = c(255, 200, 200) },
+			{ id = "Starfish", name = "Starfish", value = 5, minDepth = 0, shape = "star", color = c(255, 140, 90) },
 			{ id = "Pearl", name = "Pearl", value = 10, minDepth = 0, shape = "pearl", color = c(245, 245, 255) },
 			{ id = "NoteBottle", name = "Bottle with a Note", value = 20, minDepth = 0.3, shape = "bottle", color = c(120, 220, 160) },
 			{ id = "CoralGem", name = "Coral Gem", value = 40, minDepth = 0.55, shape = "gem", color = c(255, 110, 160) },

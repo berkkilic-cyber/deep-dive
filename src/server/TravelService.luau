@@ -33,13 +33,22 @@ function TravelService.travel(player: Player, target): (boolean, string)
 	if target == "Train" then
 		local spot = TrainingService.bestSpot(data)
 		if not spot then
-			return false, "No training pool found."
+			return false, "No training station found."
 		end
-		character:PivotTo(CFrame.new(spot.position + Vector3.new(0, 4, 0)))
-		if Worlds.get(spot.world) then
-			data.world = spot.world
+		-- stand on the pad, facing the sign
+		character:PivotTo(CFrame.lookAt(spot.position + Vector3.new(0, 3.5, -1), spot.position + Vector3.new(0, 3.5, 10)))
+		return true, ("Training at the x%d station!"):format(spot.mult)
+	end
+	if target == "Shop" then
+		local world = workspace:FindFirstChild("World")
+		local stall = world and world:FindFirstChild("ShopStall", true)
+		if not stall or not stall:IsA("BasePart") then
+			return false, "Shop not found."
 		end
-		return true, ("Training pool: x%s training!"):format(if spot.mult % 1 == 0 then tostring(spot.mult) else ("%.1f"):format(spot.mult))
+		-- just in front of the counter, facing it
+		local front = stall.Position + Vector3.new(0, 3.5, 11)
+		character:PivotTo(CFrame.lookAt(front, Vector3.new(stall.Position.X, front.Y, stall.Position.Z)))
+		return true, ""
 	end
 	if target == "Hub" then
 		character:PivotTo(hubSpawn)

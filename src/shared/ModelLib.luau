@@ -447,6 +447,13 @@ local GOLD = Enum.Material.Metal
 function Treasures.coin(model, color)
 	add(model, CYL, Vector3.new(0.25, 1.4, 1.4), CFrame.new(), color, GOLD)
 end
+function Treasures.star(model, color)
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2
+		add(model, BALL, Vector3.new(0.45, 0.3, 1.0), CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -0.5), color)
+	end
+	add(model, BALL, Vector3.new(0.6, 0.35, 0.6), CFrame.new(), lighter(color, 0.3))
+end
 function Treasures.boot(model, color)
 	add(model, BLOCK, Vector3.new(0.8, 1.4, 0.8), CFrame.new(0, 0.3, 0.3), color)
 	add(model, BLOCK, Vector3.new(0.8, 0.6, 1.6), CFrame.new(0, -0.4, -0.1), color)

@@ -1,78 +1,145 @@
--- The big TRAIN button at the bottom of the screen. It shows while you stand in a training
--- pool (the pool's sign says its bonus). Away from a pool it becomes GO TRAIN, which takes you
--- to the best pool you've opened. With the Auto Train pass, switch AUTO on and it trains for
--- you anywhere, even while you dive.
+-- Training on screen:
+--   * The TRAIN button at the bottom takes you to the best training station you've opened.
+--   * Standing on a station you train by yourself; the bottom shows "TRAINING x4  +36 Lungs/s".
+--   * Bonus bubbles (x2, x4, x10) pop up while you train: click them for a boost.
+--   * With the Auto Train pass, AUTO trains you anywhere (x1), even while you dive.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Format = require(Shared:WaitForChild("Format"))
 local UiKit = require(script.Parent.UiKit)
 local Juice = require(script.Parent.Juice)
 
 local TrainButton = {}
 
+local BUBBLE_COLORS = {
+	[2] = Color3.fromRGB(60, 200, 255),
+	[4] = Color3.fromRGB(180, 90, 255),
+	[10] = Color3.fromRGB(255, 200, 40),
+}
+
 function TrainButton.init(player: Player, hud, remotes: Folder)
-	local train = remotes:WaitForChild("Train") :: RemoteEvent
+	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
 	local setAuto = remotes:WaitForChild("SetAutoTrain") :: RemoteEvent
+	local onBubble = remotes:WaitForChild("TrainBubble") :: RemoteEvent
+	local popBubble = remotes:WaitForChild("PopBubble") :: RemoteEvent
 
 	local button = UiKit.button({
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -16),
-		Size = UDim2.fromOffset(170, 70),
-		Text = "TRAIN",
+		Size = UDim2.fromOffset(190, 70),
+		Text = "🏋 TRAIN",
 		BackgroundColor3 = Color3.fromRGB(40, 150, 255),
 		Parent = hud.screen,
 	})
-	UiKit.label({
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -2),
-		Size = UDim2.fromOffset(200, 20),
-		Text = if UserInputService.TouchEnabled then "" else "(or press F)",
-		TextColor3 = Color3.fromRGB(200, 230, 255),
-		Parent = button,
-	})
-	local goTrain = UiKit.button({
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -16),
-		Size = UDim2.fromOffset(190, 70),
-		Text = "GO TRAIN",
-		BackgroundColor3 = Color3.fromRGB(255, 150, 40),
-		Visible = false,
-		Parent = hud.screen,
-	})
-	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
-	goTrain.Activated:Connect(function()
+	button.Activated:Connect(function()
 		local ok, message = travel:InvokeServer("Train")
 		if message and message ~= "" then
 			hud.toast(message, if ok then Color3.fromRGB(140, 220, 255) else Color3.fromRGB(255, 120, 120))
 		end
 	end)
+
+	-- "TRAINING x4  +36 Lungs/s" while you stand on a station
+	local status = UiKit.label({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -20),
+		Size = UDim2.fromOffset(460, 54),
+		Text = "",
+		TextColor3 = Color3.fromRGB(140, 255, 180),
+		Visible = false,
+		Parent = hud.screen,
+	})
+	local function refresh()
+		local mult = player:GetAttribute("Station") or 0
+		local diving = player:GetAttribute("Diving") == true
+		if mult > 0 and not diving then
+			status.Visible = true
+			button.Visible = false
+			status.Text = ("TRAINING x%d   +%s Lungs/s"):format(mult, Format.number(player:GetAttribute("StationRate") or 0))
+		else
+			status.Visible = false
+			button.Visible = not diving
+		end
+	end
+	for _, name in { "Station", "StationRate", "Diving" } do
+		player:GetAttributeChangedSignal(name):Connect(refresh)
+	end
+	refresh()
+
+	-- bonus bubbles
+	onBubble.OnClientEvent:Connect(function(id: string, mult: number)
+		local color = BUBBLE_COLORS[mult] or Color3.fromRGB(60, 200, 255)
+		local size = if mult >= 10 then 110 else 90
+		local bubble = UiKit.new("TextButton", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(math.random(25, 75) / 100, math.random(32, 62) / 100),
+			Size = UDim2.fromOffset(0, 0),
+			Text = "x" .. mult,
+			Font = UiKit.FONT,
+			TextScaled = true,
+			TextColor3 = Color3.new(1, 1, 1),
+			BackgroundColor3 = color,
+			BackgroundTransparency = 0.1,
+			AutoButtonColor = false,
+			ZIndex = 20,
+			Parent = hud.screen,
+		}, { UiKit.corner(size), UiKit.stroke(4, Color3.new(1, 1, 1)), UiKit.new("UIPadding", { PaddingTop = UDim.new(0.2, 0), PaddingBottom = UDim.new(0.2, 0) }) })
+		TweenService:Create(bubble, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(size, size) }):Play()
+		Juice.play("Ping", 0.3, 1.4)
+		local popped = false
+		-- gentle bob so it feels alive
+		task.spawn(function()
+			local start = bubble.Position
+			local t0 = os.clock()
+			while bubble.Parent and not popped do
+				local t = os.clock() - t0
+				bubble.Position = start + UDim2.fromOffset(0, math.sin(t * 3) * 8)
+				task.wait()
+			end
+		end)
+		bubble.Activated:Connect(function()
+			if popped then
+				return
+			end
+			popped = true
+			popBubble:FireServer(id)
+			Juice.play("Ping", 0.6, 1 + mult * 0.05)
+			Juice.floatText("x" .. mult .. " BOOST!", color, bubble.Position)
+			if mult >= 10 then
+				Juice.confetti(25)
+			end
+			local pop = TweenService:Create(bubble, TweenInfo.new(0.15), { Size = UDim2.fromOffset(size * 1.4, size * 1.4), BackgroundTransparency = 1, TextTransparency = 1 })
+			pop.Completed:Once(function()
+				bubble:Destroy()
+			end)
+			pop:Play()
+		end)
+		task.delay(Config.BUBBLE_LIFETIME, function()
+			if not popped and bubble.Parent then
+				popped = true
+				local fade = TweenService:Create(bubble, TweenInfo.new(0.3), { Size = UDim2.fromOffset(0, 0) })
+				fade.Completed:Once(function()
+					bubble:Destroy()
+				end)
+				fade:Play()
+			end
+		end)
+	end)
+
+	-- Auto Train pass switch
 	local auto = UiKit.button({
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0.5, 94, 1, -20),
+		Position = UDim2.new(0.5, 104, 1, -20),
 		Size = UDim2.fromOffset(110, 46),
 		Text = "AUTO",
 		BackgroundColor3 = Color3.fromRGB(200, 60, 60),
 		Visible = Config.GamePasses.AutoTrain ~= 0,
 		Parent = hud.screen,
 	})
-
-	local function tap()
-		train:FireServer()
-		Juice.punch(button, 0.12)
-		Juice.play("Ping", 0.25, 1.6 + math.random() * 0.2)
-	end
-	button.Activated:Connect(tap)
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and input.KeyCode == Enum.KeyCode.F and button.Visible then
-			tap()
-		end
-	end)
-
 	local function owns(): boolean
 		return player:GetAttribute("Pass_AutoTrain") == true
 	end
@@ -92,51 +159,53 @@ function TrainButton.init(player: Player, hud, remotes: Folder)
 	player:GetAttributeChangedSignal("AutoTrain"):Connect(refreshAuto)
 	refreshAuto()
 
-	-- TRAIN shows in a training pool, GO TRAIN anywhere else, neither while diving
-	local pools: { Model } = {}
-	local nextScan = 0
-	local function atPool(): boolean
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local world = workspace:FindFirstChild("World")
-		if not root or not world then
-			return false
-		end
-		if os.clock() > nextScan then
-			nextScan = os.clock() + (if #pools == 0 then 2 else 30)
-			table.clear(pools)
-			for _, d in world:GetDescendants() do
-				if d.Name == "TrainingPool" and d:IsA("Model") then
-					table.insert(pools, d)
-				end
-			end
-		end
-		for _, pool in pools do
-			if pool.PrimaryPart then
-				local offset = root.Position - pool.PrimaryPart.Position
-				local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
-				local allowed = pool:GetAttribute("VipOnly") ~= true or player:GetAttribute("Pass_VIP") == true
-				if allowed and flat <= Config.TRAINING_SPOT_RADIUS and math.abs(offset.Y) < 20 then
-					return true
-				end
-			end
-		end
-		return false
-	end
-	local nextCheck = 0
-	RunService.Heartbeat:Connect(function()
-		local now = os.clock()
-		if now < nextCheck then
+	-- stations you haven't opened yet look locked (grey, with a lock)
+	task.spawn(function()
+		local world = workspace:WaitForChild("World", 30)
+		local area = world and world:FindFirstChild("TrainingArea", true)
+		if not area then
 			return
 		end
-		nextCheck = now + 0.25
-		local diving = player:GetAttribute("Diving") == true
-		local here = not diving and atPool()
-		button.Visible = here
-		goTrain.Visible = not diving and not here
+		local function paint()
+			local rebirths = player:GetAttribute("Rebirths") or 0
+			for _, station in area:GetChildren() do
+				if station:IsA("Model") and station:GetAttribute("Mult") then
+					local pass = station:GetAttribute("Pass")
+					local open = if pass ~= "" then player:GetAttribute("Pass_" .. pass) == true else rebirths >= (station:GetAttribute("Rebirths") or 0)
+					local pad = station:FindFirstChild("Pad") :: BasePart?
+					if pad then
+						local original = pad:GetAttribute("OpenColor")
+						if typeof(original) ~= "Color3" then
+							original = pad.Color
+							pad:SetAttribute("OpenColor", original)
+						end
+						pad.Color = if open then original :: Color3 else Color3.fromRGB(90, 90, 100)
+						pad.Material = if open then Enum.Material.Neon else Enum.Material.SmoothPlastic
+						local lock = pad:FindFirstChild("Lock") :: BillboardGui?
+						if not lock then
+							lock = Instance.new("BillboardGui")
+							lock.Name = "Lock"
+							lock.Size = UDim2.fromOffset(70, 70)
+							lock.StudsOffset = Vector3.new(0, 4, 0)
+							lock.MaxDistance = 120
+							UiKit.label({ Size = UDim2.fromScale(1, 1), Text = "🔒", Parent = lock })
+							lock.Parent = pad
+						end
+						(lock :: BillboardGui).Enabled = not open
+					end
+				end
+			end
+		end
+		player:GetAttributeChangedSignal("Rebirths"):Connect(paint)
+		for _, s in Config.STATIONS do
+			if s.pass then
+				player:GetAttributeChangedSignal("Pass_" .. s.pass):Connect(paint)
+			end
+		end
+		paint()
 	end)
 
-	return { button = button, goTrain = goTrain }
+	return { button = button }
 end
 
 return TrainButton

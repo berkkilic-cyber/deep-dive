@@ -73,8 +73,8 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | `Clownfish` | clownfish |
 | `Crab` | crab |
 | `Seahorse` | seahorse |
-| `SeaTurtle` | sea turtle |
-| `Seashell` | seashell |
+| `SeaTurtle` | sea turtle (set: 107316882966610) |
+| `Starfish` | starfish (set: 103398283852541) |
 | `Pearl` | pearl / clam |
 | `NoteBottle` | message in a bottle |
 | `CoralGem` | gem |

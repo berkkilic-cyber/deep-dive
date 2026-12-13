@@ -1,8 +1,8 @@
 -- Builds the whole map from code, so the game runs in a brand new empty place:
---   * the hub island: spawn, aquarium plots, shops, training pool, portals to every world,
+--   * the hub island: spawn, aquarium plots, shop, training area, portals to every world,
 --     leaderboards, the VIP lounge and the aquarium gallery
 --   * every world: a big basin of Roblox Terrain water with a shore, a dock to dive from,
---     its own training pool and decorations (see Decor.luau)
+--     decorations (see Decor.luau)
 -- Real models from Shared/Assets.luau are used where they're set up; otherwise placeholders.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,57 +25,42 @@ local function folder(name: string, parent: Instance): Folder
 	return f
 end
 
-local function trainingPool(parent: Instance, position: Vector3, mult: number, label: string, color: Color3, spots, worldId: string, vipOnly: boolean?)
-	local model = Instance.new("Model")
-	model.Name = "TrainingPool"
-	local rim = Build.part({
-		Name = "Rim",
-		Size = Vector3.new(26, 1.4, 26),
-		CFrame = CFrame.new(position + Vector3.new(0, 0.7, 0)),
-		Color = Color3.fromRGB(235, 235, 240),
-		Material = Enum.Material.Marble,
-		Parent = model,
-	})
-	model.PrimaryPart = rim
-	Build.part({
-		Name = "Water",
-		Size = Vector3.new(22, 0.3, 22),
-		CFrame = CFrame.new(position + Vector3.new(0, 1.5, 0)),
-		Color = color,
-		Material = Enum.Material.Glass,
-		Transparency = 0.25,
-		CanCollide = false,
-		Parent = model,
-	})
-	Build.sign(model, ("%s\nTRAINING x%s"):format(label, if mult % 1 == 0 then tostring(mult) else string.format("%.1f", mult)), CFrame.new(position + Vector3.new(0, 7, 14)) * CFrame.Angles(0, math.pi, 0), Vector2.new(16, 6), Color3.fromRGB(30, 80, 140))
-	-- trainers to look at (real models if set up)
-	local props = { "Bucket", "Bathtub", "SwimmingPool" }
-	for i, name in props do
-		local spot = CFrame.new(position + Vector3.new(-8 + (i - 1) * 8, 1.6, -8))
-		Build.prop(model, name, spot, nil, function()
-			local p = Build.part({
-				Name = name,
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(1.6 + i, 2 + i, 2 + i),
-				CFrame = spot * CFrame.new(0, (1.6 + i) / 2, 0) * CFrame.Angles(0, 0, math.pi / 2),
-				Color = Color3.fromRGB(90, 160, 230),
-				Material = Enum.Material.SmoothPlastic,
-				CanCollide = false,
-				Parent = model,
-			})
-			return p
-		end)
+-- The training area: 8 stations side by side (see Config.STATIONS). Stand on one to train.
+local function trainingArea(parent: Instance, result)
+	local area = folder("TrainingArea", parent)
+	local z = 80
+	local spacing = 15
+	result.stations = {}
+	Build.sign(area, "🏋 TRAINING AREA 🏋", CFrame.new(0, HUB_TOP + 22, z + 10) * CFrame.Angles(0, 0, 0), Vector2.new(44, 8), Color3.fromRGB(20, 90, 160), Color3.fromRGB(255, 230, 90))
+	local tiers = {
+		Color3.fromRGB(90, 200, 255), Color3.fromRGB(90, 230, 140), Color3.fromRGB(255, 220, 80), Color3.fromRGB(255, 150, 60),
+		Color3.fromRGB(255, 90, 120), Color3.fromRGB(200, 100, 255), Color3.fromRGB(120, 90, 255), Color3.fromRGB(255, 215, 0),
+	}
+	for i, station in Config.STATIONS do
+		local x = (i - (#Config.STATIONS + 1) / 2) * spacing
+		local color = tiers[i] or Color3.new(1, 1, 1)
+		local model = Instance.new("Model")
+		model.Name = "Station" .. i
+		local base = Build.part({ Name = "Base", Size = Vector3.new(12, 1, 12), CFrame = CFrame.new(x, HUB_TOP + 0.5, z), Color = Color3.fromRGB(40, 45, 60), Material = Enum.Material.Metal, Parent = model })
+		local pad = Build.part({ Name = "Pad", Size = Vector3.new(9, 0.3, 9), CFrame = CFrame.new(x, HUB_TOP + 1.15, z), Color = color, Material = Enum.Material.Neon, Parent = model })
+		model.PrimaryPart = pad
+		for _, side in { -1, 1 } do
+			Build.part({ Size = Vector3.new(1, 13, 1), CFrame = CFrame.new(x + side * 5.5, HUB_TOP + 7, z + 5.5), Color = Color3.fromRGB(60, 60, 75), Material = Enum.Material.Metal, Parent = model })
+		end
+		local need = if station.pass then "R$ PASS" elseif station.rebirths > 0 then ("🔄 %d Rebirths"):format(station.rebirths) else "FREE"
+		Build.sign(model, ("x%d\n%s"):format(station.mult, need), CFrame.new(x, HUB_TOP + 11, z + 5.5), Vector2.new(12, 5), Color3.fromRGB(20, 30, 50), color)
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 14
+		light.Parent = pad
+		model:SetAttribute("Mult", station.mult)
+		model:SetAttribute("Rebirths", station.rebirths or 0)
+		model:SetAttribute("Pass", station.pass or "")
+		model:SetAttribute("Index", i)
+		model.Parent = area
+		local _ = base
+		table.insert(result.stations, { index = i, position = pad.Position, mult = station.mult, rebirths = station.rebirths or 0, pass = station.pass })
 	end
-	local light = Instance.new("PointLight")
-	light.Color = color
-	light.Range = 18
-	light.Parent = rim
-	model:SetAttribute("TrainMult", mult)
-	model:SetAttribute("World", worldId)
-	model:SetAttribute("VipOnly", vipOnly == true)
-	model.Parent = parent
-	table.insert(spots, { position = position, mult = mult, world = worldId, vipOnly = vipOnly == true })
-	return model
 end
 
 local function portal(parent: Instance, cframe: CFrame, text: string, color: Color3, target: string)
@@ -198,9 +183,8 @@ local function buildHub(root: Folder, result)
 		})
 	end
 
-	-- training pool (the free one) and the shops
-	result.trainingSpots = {}
-	trainingPool(hub, Vector3.new(-45, HUB_TOP, 20), 1, "HUB POOL", Color3.fromRGB(80, 180, 255), result.trainingSpots, "Hub")
+	-- the training area and the shop
+	trainingArea(hub, result)
 
 	local shop = Build.part({ Name = "ShopStall", Size = Vector3.new(18, 1, 12), CFrame = CFrame.new(45, HUB_TOP + 0.5, 20), Color = Color3.fromRGB(240, 200, 90), Material = Enum.Material.WoodPlanks, Parent = hub })
 	Build.part({ Size = Vector3.new(20, 1, 14), CFrame = CFrame.new(45, HUB_TOP + 12, 20), Color = Color3.fromRGB(230, 80, 80), Parent = hub })
@@ -271,7 +255,6 @@ local function buildHub(root: Folder, result)
 	})
 	result.vipDoor = door
 	Build.sign(vip, "VIP LOUNGE", CFrame.new(vx + 22.8, HUB_TOP + 15, vz) * CFrame.Angles(0, -math.pi / 2, 0), Vector2.new(16, 4), Color3.fromRGB(60, 30, 90), Color3.fromRGB(255, 215, 80))
-	trainingPool(vip, Vector3.new(vx - 4, HUB_TOP + 0.4, vz), 2, "VIP POOL", Color3.fromRGB(255, 200, 60), result.trainingSpots, "VIP", true)
 	result.vipArea = { center = Vector3.new(vx, HUB_TOP, vz), size = Vector3.new(44, 20, 50) }
 
 	-- the aquarium gallery: visited aquariums appear on this stage
@@ -340,12 +323,11 @@ local function buildWorld(root: Folder, world, result)
 		dock.PrimaryPart = deck
 	end
 	dock.Parent = model
-	local diveSign = Build.sign(model, "JUMP IN TO DIVE!\nHold DIVE to swim down", CFrame.new(dockStart + 32, SHORE_TOP + 6, -7) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(12, 5), Color3.fromRGB(20, 100, 170))
+	local diveSign = Build.sign(model, "JUMP IN TO DIVE!\nYou sink by yourself", CFrame.new(dockStart + 32, SHORE_TOP + 6, -7) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(12, 5), Color3.fromRGB(20, 100, 170))
 	diveSign.Name = "DiveSign"
 
-	-- where you arrive, the training pool and the way back to the hub
+	-- where you arrive and the way back to the hub
 	local arrive = CFrame.new(center.X - half - 24, SHORE_TOP + 3, 0) * CFrame.Angles(0, -math.pi / 2, 0)
-	trainingPool(model, Vector3.new(center.X - half - 45, SHORE_TOP, -55), world.trainMult, world.name:upper(), world.waterColor:Lerp(Color3.new(1, 1, 1), 0.3), result.trainingSpots, world.id)
 	portal(model, CFrame.new(center.X - half - 78, SHORE_TOP, 0) * CFrame.Angles(0, math.pi / 2, 0), "BACK TO HUB", Color3.fromRGB(120, 255, 160), "Hub")
 	Build.sign(model, world.name:upper(), CFrame.new(center.X - half - 40, SHORE_TOP + 14, 40) * CFrame.Angles(0, -math.pi / 2, 0), Vector2.new(28, 7), world.waterColor, Color3.new(1, 1, 1))
 

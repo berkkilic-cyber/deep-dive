@@ -42,8 +42,8 @@ Assets.Ids = {
 	Clownfish = 0,
 	Crab = 0,
 	Seahorse = 0,
-	SeaTurtle = 0,
-	Seashell = 0,
+	SeaTurtle = 107316882966610,
+	Starfish = 103398283852541,
 	Pearl = 0,
 	NoteBottle = 0,
 	CoralGem = 0,
@@ -103,7 +103,7 @@ Assets.Ids = {
 	Statue = 0, -- Lost City
 	PalmTree = 0, -- hub island
 
-	-- Trainers (shown at the training pools)
+	-- Trainers (gear you buy in the shop; models here are optional)
 	Bucket = 0,
 	Bathtub = 0,
 	SwimmingPool = 0,

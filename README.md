@@ -11,10 +11,11 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
 
 ## How to play
 
-1. **Train**: walk into a **training pool** and tap **TRAIN** (or press F) to grow your
-   **Lungs**. Away from a pool the button says **GO TRAIN** and takes you to the best pool
-   you've opened. Each pool has its own bonus: the hub pool is x1, every world has its own pool (x1.5 River, x2 Sea, x4 Ocean,
-   x6 Deep Ocean, x8 Abyss, x10 Lost City), and VIPs get a x2 pool in the VIP lounge.
+1. **Train**: the hub has a **training area** with 8 stations side by side. Stand on a
+   station and you train your **Lungs** by yourself. Bonus bubbles (x2, x4, x10) pop up on
+   screen: click them for a boost. Stations: x1 (free), x2 (2 rebirths), x4 (4), x8 (6),
+   x16 (8), and x25 / x50 / x100 with Robux passes. The **TRAIN** button takes you to the
+   best station you've opened.
 2. **Dive**: go to a world (walk into its portal in the hub, or use **WORLDS**), jump off the
    dock. **Diving is automatic**: you sink as deep as your Lungs allow, stay down there, and float
    back up by yourself before your air runs out. Tap **SURFACE** (or Q) to come up early, and
@@ -31,7 +32,7 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
    flippers (swim faster) and harpoons (fewer taps, longer reach, more luck).
 7. **Rebirth**: when your Lungs hit your limit, **REBIRTH**. You lose Lungs, cash and gear,
    keep your aquarium, Luck Potions and collection book, and get a bigger training
-   multiplier (x1.5, x2, x3, x4 ... up to x10 at the max of 10 rebirths), a higher Lung limit
+   multiplier (x1.5, x2, x3, x4 ... up to x10 at the max of 10 rebirths), new training stations, a higher Lung limit
    and the next world.
 
 | Rebirths | Training | Lung limit | Opens |
@@ -109,8 +110,9 @@ Press Play and check each of these. If something looks wrong, tell me what you d
 what you saw (a screenshot of the **Output** window helps, View > Output).
 
 1. **Tutorial**: a yellow banner at the top tells you what to do, with a glowing trail.
-2. **Train**: tap GO TRAIN (it takes you to the hub pool), then tap TRAIN 10 times. The Lungs
-   number and its blue bar go up. Walk out of the pool: the button turns back into GO TRAIN.
+2. **Train**: tap TRAIN (or walk to the glowing x1 station by the spawn). Standing on it, the
+   bottom says "TRAINING x1 +3 Lungs/s" and the Lungs number goes up by itself. Bubbles pop up
+   every few seconds: click one for a boost. The other stations are grey with a lock.
 3. **Go diving**: walk into the LAKE portal on the right side of the hub (or WORLDS > Lake > GO).
    You land on the shore next to the dock.
 4. **Dive**: walk to the end of the dock and jump in. You sink by yourself; the AIR bar drains
@@ -126,7 +128,8 @@ what you saw (a screenshot of the **Output** window helps, View > Output).
 9. **Aquarium**: go back to the hub (BACK TO HUB portal or WORLDS > Hub). Your creatures
    swim in your tank with your name and $/s over it. Cash goes up every second.
    Open AQUARIUM to see them and try SELL.
-10. **Shop**: open SHOP, buy the Snorkel in AIR TANKS. A yellow tank appears on your back
+10. **Shop**: tap SHOP: you're taken to the shop stall and the shop opens (walking up to the
+    stall and pressing E opens it too). Buy the Snorkel in AIR TANKS. A yellow tank appears on your back
     and your next dive lasts longer.
 11. **Book**: open BOOK. Creatures you caught show by name, the rest show "???".
 12. **Rebirth**: to test fast, change `limit = 1000` to `limit = 20` in the first line of
@@ -145,8 +148,8 @@ Everything you can sell stays hidden until you give it a Roblox ID, so nothing b
 
 1. Publish the game (File > Publish to Roblox).
 2. Go to https://create.roblox.com, open your game, then **Monetization**.
-3. **Passes**: create 2x Luck (199 R$), Auto Train (149), 2x Cash (299), Bigger Aquarium (99)
-   and VIP (249). Turn on "Item for sale" and copy each pass ID (the number in its address).
+3. **Passes**: create 2x Luck (199 R$), Auto Train (149), 2x Cash (299), Bigger Aquarium (99),
+   VIP (249), and the training stations x25 (149), x50 (299) and x100 (599). Turn on "Item for sale" and copy each pass ID (the number in its address).
 4. **Developer Products**: create Luck Potion (49 R$), Air Refill (25) and Starter Pack (99).
    Copy each product ID.
 5. Paste the numbers into `src/shared/Config.luau`: `Config.GamePasses` and the `id` of each
@@ -185,7 +188,7 @@ src/server/             ServerScriptService.Server
   PlayerState           luck, cash multiplier, $/s, stats shown to the player
   DiveService           diving: air, depth, loot spawns, grabbing, harpooning, blackouts
   AquariumService       the tanks in the hub and income every second
-  TrainingService       TRAIN, training pools, Auto Train
+  TrainingService       training stations, bonus bubbles, Auto Train
   ShopService, TravelService, RebirthService
   RewardsService        offline earnings, daily rewards, potions, codes, Treasure Tide
   StoreService          game passes, developer products, group reward
@@ -203,7 +206,8 @@ src/client/             StarterPlayerScripts.Client
 ## Balancing cheatsheet
 
 - Every number lives in `Config.luau`, `Worlds.luau`, `Gear.luau`, `Rolls.luau` or `Formulas.luau`.
-- Lungs per tap = trainer power x rebirth multiplier x training pool bonus.
+- Lungs per train = trainer power x rebirth multiplier x station (x1 to x100). A station
+  trains 3 times a second (`STATION_TRAINS_PER_SECOND`); stations are in `Config.STATIONS`.
 - Air = 10 seconds + air tank bonus. Deep water drains up to 2x faster (`DEEP_AIR_DRAIN`).
 - With 0 Lungs you reach 25% of a world's depth; at its `fullDepthLungs` you reach the bottom.
 - Loot is worth x1 near the surface and x3 at the bottom, times the world's `lootMult`.

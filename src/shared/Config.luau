@@ -16,9 +16,25 @@ Config.AUTOSAVE_SECONDS = 60
 -- Training (Lungs)
 ----------------------------------------------------------------------------
 -- Lungs per tap = trainer power x rebirth multiplier x training spot bonus x boosts
-Config.MAX_TRAINS_PER_SECOND = 10 -- anti autoclicker
-Config.AUTO_TRAINS_PER_SECOND = 5 -- the Auto Train pass
-Config.TRAINING_SPOT_RADIUS = 26 -- how close to a training pool you must be for its bonus
+Config.AUTO_TRAINS_PER_SECOND = 3 -- the Auto Train pass (anywhere, x1)
+-- The training area in the hub: stand on a station and you train by yourself.
+-- Each station opens at a number of rebirths, or with a game pass (the R$ ones at the end).
+Config.STATIONS = {
+	{ mult = 1, rebirths = 0 },
+	{ mult = 2, rebirths = 2 },
+	{ mult = 4, rebirths = 4 },
+	{ mult = 8, rebirths = 6 },
+	{ mult = 16, rebirths = 8 },
+	{ mult = 25, pass = "TrainX25" },
+	{ mult = 50, pass = "TrainX50" },
+	{ mult = 100, pass = "TrainX100" },
+}
+Config.STATION_TRAINS_PER_SECOND = 3 -- how fast a station trains you (like tapping 3 times a second)
+-- Bonus bubbles pop up while you train: click one for an instant boost.
+Config.BUBBLE_EVERY = { 3, 6 } -- seconds between bubbles (random in this range)
+Config.BUBBLE_LIFETIME = 5 -- seconds before a bubble pops by itself
+Config.BUBBLE_TRAINS = 5 -- a x2 bubble gives 2 x this many station trains, x10 gives 10 x
+Config.BUBBLES = { { mult = 2, weight = 60 }, { mult = 4, weight = 30 }, { mult = 10, weight = 10 } }
 
 ----------------------------------------------------------------------------
 -- Diving
@@ -119,6 +135,9 @@ Config.GamePasses = {
 	DoubleCash = 0, -- x2 cash forever (299 R$)
 	BiggerAquarium = 0, -- +6 aquarium slots (99 R$)
 	VIP = 0, -- chat tag, VIP lounge, +10% luck (249 R$)
+	TrainX25 = 0, -- opens the x25 training station (149 R$)
+	TrainX50 = 0, -- opens the x50 training station (299 R$)
+	TrainX100 = 0, -- opens the x100 training station (599 R$)
 }
 Config.GamePassText = {
 	DoubleLuck = "2x LUCK",
@@ -126,15 +145,21 @@ Config.GamePassText = {
 	DoubleCash = "2x CASH",
 	BiggerAquarium = "BIGGER AQUARIUM",
 	VIP = "VIP",
+	TrainX25 = "x25 STATION",
+	TrainX50 = "x50 STATION",
+	TrainX100 = "x100 STATION",
 }
 Config.GamePassInfo = {
 	DoubleLuck = "Doubles your luck forever. More rare and mutated catches!",
-	AutoTrain = "Trains your Lungs for you, even while you dive.",
+	AutoTrain = "Trains your Lungs anywhere, even while you dive.",
 	DoubleCash = "Doubles all cash you earn. Forever.",
 	BiggerAquarium = "+6 aquarium slots, so more creatures earn at once.",
 	VIP = "VIP chat tag, the VIP lounge and +10% luck.",
+	TrainX25 = "Opens the x25 training station forever.",
+	TrainX50 = "Opens the x50 training station forever.",
+	TrainX100 = "Opens the x100 training station forever. The strongest!",
 }
-Config.PASS_ORDER = { "DoubleLuck", "DoubleCash", "AutoTrain", "BiggerAquarium", "VIP" }
+Config.PASS_ORDER = { "DoubleLuck", "DoubleCash", "AutoTrain", "TrainX25", "TrainX50", "TrainX100", "BiggerAquarium", "VIP" }
 
 -- Developer products (can be bought again, except the Starter Pack).
 Config.Products = {

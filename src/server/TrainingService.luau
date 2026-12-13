@@ -1,63 +1,64 @@
--- Training: stand in a training pool and tap TRAIN to grow your Lungs (dive deeper, open new worlds).
--- Lungs per tap = trainer x rebirth multiplier x the training pool you stand at.
--- Away from a pool, TRAIN turns into GO TRAIN, which takes you to your best pool.
--- Every world has its own pool with a bigger bonus (x2 in the Sea at 2 rebirths, x4 in the
--- Ocean at 4, ... x10 in the Lost City at 10). The Auto Train pass taps for you, even mid-dive.
+-- Training: the training area in the hub has 8 stations side by side (Config.STATIONS).
+-- Stand on a station you've opened and you train by yourself, a few times a second.
+-- Each station opens at a number of rebirths (x1 free, x2 at 2, x4 at 4, x8 at 6, x16 at 8)
+-- or with a game pass (x25, x50, x100).
+-- While you train, bonus bubbles (x2, x4, x10) pop up on your screen: click one for a boost.
+-- Lungs per train = trainer x rebirth multiplier x station.
+-- The Auto Train pass trains you anywhere at x1 (even mid-dive).
 
 local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
-local Worlds = require(ReplicatedStorage.Shared.Worlds)
 local DataService = require(script.Parent.DataService)
 local PlayerState = require(script.Parent.PlayerState)
 
 local TrainingService = {}
 
-local remotes
-local spots = {}
-local window: { [Player]: { start: number, count: number } } = {}
-local warnedFull: { [Player]: boolean } = {}
-local warnedAway: { [Player]: number } = {}
+type Station = { index: number, position: Vector3, mult: number, rebirths: number, pass: string? }
 
--- The bonus of the training pool you're standing at (0 when you're not at one).
-function TrainingService.spotMult(player: Player, data): number
+local remotes
+local stations: { Station } = {}
+local warnedFull: { [Player]: boolean } = {}
+local lockedNotice: { [Player]: { [number]: number } } = {}
+local bubbles: { [Player]: { [string]: { mult: number, expires: number } } } = {}
+local nextBubble: { [Player]: number } = {}
+local rng = Random.new()
+
+local PAD_HALF = 5 -- the glowing pad is 9 studs wide; a bit of slack around it
+
+function TrainingService.isOpen(data, station: Station): boolean
+	if station.pass then
+		return PlayerState.hasPass(data, station.pass)
+	end
+	return data.rebirths >= station.rebirths
+end
+
+-- The station you're standing on, or nil.
+function TrainingService.stationAt(player: Player): Station?
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
-		return 0
+		return nil
 	end
-	local best = 0
-	for _, spot in spots do
-		local flat = (root.Position - spot.position) * Vector3.new(1, 0, 1)
-		if flat.Magnitude <= Config.TRAINING_SPOT_RADIUS and math.abs(root.Position.Y - spot.position.Y) < 20 then
-			local allowed = (not spot.vipOnly) or PlayerState.hasPass(data, "VIP")
-			if allowed and spot.mult > best then
-				best = spot.mult
-			end
+	for _, station in stations do
+		local offset = root.Position - station.position
+		if math.abs(offset.X) <= PAD_HALF and math.abs(offset.Z) <= PAD_HALF and offset.Y > -2 and offset.Y < 8 then
+			return station
 		end
 	end
-	return best
+	return nil
 end
 
-function TrainingService.gainPerTap(player: Player, data): number
-	return Formulas.lungsPerTap(data.trainer, data.rebirths, TrainingService.spotMult(player, data))
-end
-
--- The best training pool you're allowed to use: its world must be open to you (and VIP for the VIP pool).
-function TrainingService.bestSpot(data): { position: Vector3, mult: number, world: string, vipOnly: boolean }?
+-- The strongest station you've opened (where the TRAIN button takes you).
+function TrainingService.bestSpot(data): Station?
 	local best = nil
-	for _, spot in spots do
-		local allowed = true
-		if spot.vipOnly then
-			allowed = PlayerState.hasPass(data, "VIP")
-		elseif spot.world ~= "Hub" then
-			local world = Worlds.get(spot.world)
-			allowed = world ~= nil and Worlds.canEnter(world, data.rebirths, data.lungs, data.highestLungs)
-		end
-		if allowed and (best == nil or spot.mult > best.mult) then
-			best = spot
+	for _, station in stations do
+		if TrainingService.isOpen(data, station) and (best == nil or station.mult > best.mult) then
+			best = station
 		end
 	end
 	return best
@@ -77,50 +78,129 @@ local function give(player: Player, data, amount: number)
 	PlayerState.sync(player)
 end
 
-function TrainingService.train(player: Player)
-	local data = DataService.get(player)
-	if not data then
-		return
-	end
-	local now = os.clock()
-	local w = window[player]
-	if not w or now - w.start >= 1 then
-		w = { start = now, count = 0 }
-		window[player] = w
-	end
-	if w.count >= Config.MAX_TRAINS_PER_SECOND then
-		return
-	end
-	w.count += 1
-	local mult = TrainingService.spotMult(player, data)
-	if mult <= 0 then
-		if not warnedAway[player] or now - warnedAway[player] > 3 then
-			warnedAway[player] = now
-			remotes.Notify:FireClient(player, "Stand in a TRAINING POOL to train! Tap GO TRAIN.", Color3.fromRGB(255, 200, 120))
-		end
-		return
-	end
-	give(player, data, Formulas.lungsPerTap(data.trainer, data.rebirths, mult))
+local function perTrain(data, mult: number): number
+	return Formulas.lungsPerTap(data.trainer, data.rebirths, mult)
 end
 
--- Free Lungs (group reward): worth `taps` taps with your current trainer.
+-- Stepped on a station you haven't opened: say what opens it (or offer the pass).
+local function lockedStation(player: Player, station: Station)
+	local seen = lockedNotice[player]
+	if not seen then
+		seen = {}
+		lockedNotice[player] = seen
+	end
+	local now = os.clock()
+	if (seen[station.index] or 0) > now then
+		return
+	end
+	seen[station.index] = now + 8
+	if station.pass then
+		local id = Config.GamePasses[station.pass] or 0
+		if id ~= 0 then
+			MarketplaceService:PromptGamePassPurchase(player, id)
+		else
+			remotes.Notify:FireClient(player, ("The x%d station isn't for sale yet."):format(station.mult), Color3.fromRGB(255, 200, 120))
+		end
+	else
+		remotes.Notify:FireClient(player, ("The x%d station opens at 🔄 %d rebirths!"):format(station.mult, station.rebirths), Color3.fromRGB(255, 120, 120))
+	end
+end
+
+local function pickBubble(): number
+	local total = 0
+	for _, b in Config.BUBBLES do
+		total += b.weight
+	end
+	local roll = rng:NextNumber(0, total)
+	for _, b in Config.BUBBLES do
+		roll -= b.weight
+		if roll <= 0 then
+			return b.mult
+		end
+	end
+	return Config.BUBBLES[1].mult
+end
+
+-- One step of training for everyone (runs STATION_TRAINS_PER_SECOND times a second).
+local function step(now: number)
+	for _, player in Players:GetPlayers() do
+		local data = DataService.get(player)
+		if not data then
+			continue
+		end
+		local station = if player:GetAttribute("Diving") then nil else TrainingService.stationAt(player)
+		local open = station ~= nil and TrainingService.isOpen(data, station)
+		if station and open then
+			player:SetAttribute("Station", station.mult)
+			player:SetAttribute("StationRate", perTrain(data, station.mult) * Config.STATION_TRAINS_PER_SECOND)
+			give(player, data, perTrain(data, station.mult))
+			-- bonus bubbles
+			if not nextBubble[player] then
+				nextBubble[player] = now + rng:NextNumber(Config.BUBBLE_EVERY[1], Config.BUBBLE_EVERY[2])
+			elseif now >= nextBubble[player] then
+				nextBubble[player] = now + rng:NextNumber(Config.BUBBLE_EVERY[1], Config.BUBBLE_EVERY[2])
+				local id = HttpService:GenerateGUID(false)
+				local mult = pickBubble()
+				bubbles[player] = bubbles[player] or {}
+				bubbles[player][id] = { mult = mult, expires = now + Config.BUBBLE_LIFETIME + 0.5 }
+				remotes.TrainBubble:FireClient(player, id, mult)
+			end
+		else
+			player:SetAttribute("Station", 0)
+			nextBubble[player] = nil
+			if station and not open then
+				lockedStation(player, station)
+			elseif data.autoTrain and PlayerState.hasPass(data, "AutoTrain") then
+				-- Auto Train pass: x1 anywhere
+				give(player, data, perTrain(data, 1) * Config.AUTO_TRAINS_PER_SECOND / Config.STATION_TRAINS_PER_SECOND)
+			end
+		end
+		-- forget old bubbles
+		local list = bubbles[player]
+		if list then
+			for id, b in list do
+				if b.expires < now then
+					list[id] = nil
+				end
+			end
+		end
+	end
+end
+
+local function popBubble(player: Player, id)
+	local list = bubbles[player]
+	local bubble = typeof(id) == "string" and list and list[id]
+	if not bubble then
+		return
+	end
+	list[id] = nil
+	local data = DataService.get(player)
+	local station = TrainingService.stationAt(player)
+	if not data or not station or not TrainingService.isOpen(data, station) then
+		return
+	end
+	give(player, data, perTrain(data, station.mult) * Config.BUBBLE_TRAINS * bubble.mult)
+end
+
+-- Free Lungs (group reward): worth `taps` trains at x1 with your current trainer.
 function TrainingService.freeLungs(player: Player, data, taps: number): number
-	local amount = Formulas.lungsPerTap(data.trainer, data.rebirths, 1) * taps
+	local amount = perTrain(data, 1) * taps
 	local added = PlayerState.addLungs(data, amount)
 	PlayerState.sync(player)
 	return added
 end
 
 function TrainingService.removePlayer(player: Player)
-	window[player] = nil
 	warnedFull[player] = nil
-	warnedAway[player] = nil
+	lockedNotice[player] = nil
+	bubbles[player] = nil
+	nextBubble[player] = nil
 end
 
-function TrainingService.init(trainingSpots, remoteTable)
-	spots = trainingSpots
+function TrainingService.init(stationList, remoteTable)
+	stations = stationList
 	remotes = remoteTable
-	remotes.Train.OnServerEvent:Connect(TrainingService.train)
+	remotes.PopBubble.OnServerEvent:Connect(popBubble)
 	remotes.SetAutoTrain.OnServerEvent:Connect(function(player, on)
 		local data = DataService.get(player)
 		if data and typeof(on) == "boolean" then
@@ -128,18 +208,13 @@ function TrainingService.init(trainingSpots, remoteTable)
 			player:SetAttribute("AutoTrain", data.autoTrain)
 		end
 	end)
-
-	-- Auto Train pass: taps for you a few times a second, wherever you are (pool bonus when you're in one)
 	task.spawn(function()
-		local step = 1 / Config.AUTO_TRAINS_PER_SECOND
+		local wait = 1 / Config.STATION_TRAINS_PER_SECOND
 		while true do
-			task.wait(step)
-			for _, player in Players:GetPlayers() do
-				local data = DataService.get(player)
-				if data and data.autoTrain and PlayerState.hasPass(data, "AutoTrain") then
-					local mult = math.max(TrainingService.spotMult(player, data), 1)
-					give(player, data, Formulas.lungsPerTap(data.trainer, data.rebirths, mult))
-				end
+			task.wait(wait)
+			local ok, err = pcall(step, os.clock())
+			if not ok then
+				warn("[Training] " .. tostring(err))
 			end
 		end
 	end)
