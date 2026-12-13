@@ -131,7 +131,7 @@ local function write(player: Player, data)
 	local values = {
 		Deepest = data.stats.deepest or 0,
 		Rebirths = data.rebirths,
-		Richest = math.floor(math.min(PlayerState.incomePerSecond(data), 9e15)),
+		Richest = math.floor(math.min(PlayerState.incomePerSecond(data), 9e17)),
 	}
 	for key, value in values do
 		local store = LeaderboardService.store(key)

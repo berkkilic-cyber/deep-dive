@@ -113,7 +113,7 @@ Assets.Ids = {
 	TempleRuin = 0, -- Lost City
 	Statue = 0, -- Lost City
 	PalmTree = 0, -- hub island
-	FishTank = 2074682789, -- the aquarium tank on every plot (Fishtank-2)
+	FishTank = 0, -- not used: every plot always gets the built-in glass tank
 
 	-- Trainers (gear you buy in the shop; models here are optional)
 	Bucket = 0,

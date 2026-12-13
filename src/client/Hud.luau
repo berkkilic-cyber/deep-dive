@@ -39,10 +39,26 @@ function Hud.create(player: Player)
 	local infoLabel = UiKit.label({
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 50),
-		Size = UDim2.fromOffset(400, 22),
+		Size = UDim2.fromOffset(250, 24),
 		TextColor3 = Color3.fromRGB(255, 220, 120),
+		BackgroundTransparency = 0.25,
+		BackgroundColor3 = Color3.fromRGB(15, 20, 40),
 		Parent = screen,
 	})
+	UiKit.corner(8).Parent = infoLabel
+	UiKit.new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2), Parent = infoLabel })
+	-- Roblox's own player list sits in the top right corner. On a narrow screen it would
+	-- cover the Lungs bar, so it is hidden there (Roblox does the same on phones).
+	local function fitTop()
+		local narrow = screen.AbsoluteSize.X < 1000
+		pcall(function()
+			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not narrow)
+		end)
+		local width = math.clamp(screen.AbsoluteSize.X - 240, 220, 400)
+		lungFrame.Size = UDim2.fromOffset(width, 40)
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitTop)
+	task.defer(fitTop)
 
 	-- cash: bottom left, a money icon with the amount and what you earn per second
 	local cashFrame = UiKit.new("Frame", {
@@ -128,7 +144,7 @@ function Hud.create(player: Player)
 				Juice.floatText("-" .. Format.cash(-diff), Color3.fromRGB(255, 110, 110), UDim2.new(0, math.random(200, 280), 1, -90))
 			end
 			Juice.punch(cashFrame, if big then 0.2 else 0.04)
-			TweenService:Create(shownCash, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = cash }):Play()
+			TweenService:Create(shownCash, TweenInfo.new(if big then 0.5 else 1, if big then Enum.EasingStyle.Quad else Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { Value = cash }):Play()
 		else
 			shownCash.Value = cash
 			cashLabel.Text = Format.cash(cash)

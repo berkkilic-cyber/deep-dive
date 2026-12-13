@@ -15,7 +15,8 @@ function Format.number(n: number): string
 		value /= 1000
 		index += 1
 	end
-	local text = string.format("%.1f", value):gsub("%.0$", "")
+	-- two decimals so big numbers still visibly tick up: 1.25K, 3.07M, 12.5B
+	local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
 	return text .. SUFFIXES[index]
 end
 

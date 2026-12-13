@@ -150,7 +150,7 @@ Some free models carry scripts that spam, lag, or hand control of your game to s
 | Name | Search for |
 |---|---|
 | `PalmTree` | palm tree |
-| `FishTank` | fish tank, used for every aquarium (set: Fishtank-2 2074682789) |
+| `FishTank` | not used any more: every plot always gets the built-in glass tank |
 | `Bucket` | bucket |
 | `Bathtub` | bathtub |
 | `SwimmingPool` | swimming pool |

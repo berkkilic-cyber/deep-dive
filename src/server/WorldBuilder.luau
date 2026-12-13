@@ -10,7 +10,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Worlds = require(ReplicatedStorage.Shared.Worlds)
 local Format = require(ReplicatedStorage.Shared.Format)
-local ModelLib = require(ReplicatedStorage.Shared.ModelLib)
 local Build = require(script.Parent.Build)
 local Decor = require(script.Parent.Decor)
 
@@ -179,7 +178,8 @@ local function buildHub(root: Folder, result)
 			CFrame = tankCenter,
 			Color = Color3.fromRGB(120, 200, 255),
 			Material = Enum.Material.Glass,
-			Transparency = 0.75,
+			Transparency = 0.7,
+			Reflectance = 0.1,
 			CanCollide = true,
 			CastShadow = false,
 			Parent = model,
@@ -189,24 +189,11 @@ local function buildHub(root: Folder, result)
 		light.Color = Color3.fromRGB(120, 220, 255)
 		light.Range = 20
 		light.Parent = floor
-		-- a real tank model (Assets.FishTank) replaces the plain glass box if it's set up
-		local tankModel = ModelLib.template("FishTank")
-		if tankModel then
-			ModelLib.fit(tankModel, tankSize.X + 2)
-			tankModel:PivotTo(tankCenter)
-			for _, d in tankModel:GetDescendants() do
-				if d:IsA("BasePart") then
-					d.CanCollide = false
-					d.CastShadow = false
-				end
-			end
-			tankModel.Name = "TankModel"
-			tankModel.Parent = model
-			for _, name in { "Glass", "Lid", "Sand" } do
-				local part = model:FindFirstChild(name) :: BasePart?
-				if part then
-					part.Transparency = 1 -- keeps the glass as an invisible wall
-				end
+		-- blue water inside, and a chunky frame on every edge, so it reads as a tank from far away
+		Build.part({ Name = "Water", Size = tankSize - Vector3.new(0.6, 1.4, 0.6), CFrame = tankCenter * CFrame.new(0, -0.4, 0), Color = Color3.fromRGB(60, 160, 255), Material = Enum.Material.SmoothPlastic, Transparency = 0.78, CanCollide = false, CanQuery = false, CastShadow = false, Parent = model })
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				Build.part({ Name = "Stand", Size = Vector3.new(1, tankSize.Y, 1), CFrame = tankCenter * CFrame.new(sx * tankSize.X / 2, 0, sz * tankSize.Z / 2), Color = Color3.fromRGB(40, 40, 50), Parent = model })
 			end
 		end
 		local signPost = Build.part({ Name = "SignPost", Size = Vector3.new(1, 1, 1), Transparency = 1, CanCollide = false, CFrame = tankCenter * CFrame.new(0, tankSize.Y / 2 + 1, 0), Parent = model })

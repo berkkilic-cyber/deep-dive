@@ -68,10 +68,86 @@ local function relax(character: Model)
 	end
 end
 
+-- Your own character also plays one of Roblox's built-in animations (the "cheer": arms
+-- pumping up and down), which every game is allowed to use and which other players see too.
+-- The joint bending below is the backup if that animation can't load.
+local CHEER = { [Enum.HumanoidRigType.R15] = "rbxassetid://507770677", [Enum.HumanoidRigType.R6] = "rbxassetid://129423030" }
+local track: AnimationTrack? = nil
+local trackOwner: Humanoid? = nil
+local trackStarted = 0
+
+local function playCheer(hum: Humanoid)
+	if trackOwner ~= hum then
+		track = nil
+		trackOwner = hum
+		local ok, result = pcall(function()
+			local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+			local animation = Instance.new("Animation")
+			animation.AnimationId = CHEER[hum.RigType] or CHEER[Enum.HumanoidRigType.R15]
+			local t = animator:LoadAnimation(animation)
+			t.Priority = Enum.AnimationPriority.Action
+			t.Looped = true
+			return t
+		end)
+		if ok then
+			track = result
+		else
+			warn("[TrainFx] Could not load the training animation: " .. tostring(result))
+		end
+	end
+	if track and not track.IsPlaying then
+		track:Play(0.15)
+		trackStarted = os.clock()
+	end
+end
+
+local function stopCheer()
+	if track and track.IsPlaying then
+		track:Stop(0.15)
+	end
+end
+
+-- true once the built-in animation is really running (then the backup pose stays off)
+local function cheerWorks(): boolean
+	return track ~= nil and track.IsPlaying and (track.Length > 0 or os.clock() - trackStarted < 1.5)
+end
+
+-- is another player's character already playing the cheer (it copies over from their game)?
+local function cheering(hum: Humanoid): boolean
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return false
+	end
+	for _, t in animator:GetPlayingAnimationTracks() do
+		local id = t.Animation and t.Animation.AnimationId
+		if id == CHEER[Enum.HumanoidRigType.R15] or id == CHEER[Enum.HumanoidRigType.R6] then
+			return true
+		end
+	end
+	return false
+end
+
 function TrainFx.init(player: Player)
 	local posing: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
-	-- arm pumps + bob for everyone who is training
+	local warned = false
 	RunService.Heartbeat:Connect(function()
+		local ok, err = pcall(function()
+			local character = player.Character
+			local hum = character and character:FindFirstChildOfClass("Humanoid")
+			local training = (player:GetAttribute("Station") or 0) > 0
+			if hum and training and hum.MoveDirection.Magnitude < 0.1 then
+				playCheer(hum)
+			else
+				stopCheer()
+			end
+		end)
+		if not ok and not warned then
+			warned = true
+			warn("[TrainFx] " .. tostring(err))
+		end
+	end)
+	-- arm pumps + bob for everyone who is training
+	local function poseEveryone()
 		local t = os.clock()
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
@@ -88,6 +164,13 @@ function TrainFx.init(player: Player)
 					relax(character) -- walking across the pad: back to normal
 				end
 				continue
+			end
+			if (other == player and cheerWorks()) or (other ~= player and hum ~= nil and cheering(hum)) then
+				if posing[character] then
+					posing[character] = nil
+					relax(character)
+				end
+				continue -- the real animation is playing
 			end
 			posing[character] = true
 			local wave = (math.sin(t * math.pi * 2 * PUMPS_PER_SECOND) + 1) / 2 -- 0..1
@@ -107,6 +190,14 @@ function TrainFx.init(player: Player)
 				pose(joint(character, "Torso", "Right Shoulder"), CFrame.Angles(0, 0, lift))
 				pose(joint(character, "Torso", "Left Shoulder"), CFrame.Angles(0, 0, -lift))
 			end
+		end
+	end
+	local warnedPose = false
+	RunService.Heartbeat:Connect(function()
+		local ok, err = pcall(poseEveryone)
+		if not ok and not warnedPose then
+			warnedPose = true
+			warn("[TrainFx] " .. tostring(err))
 		end
 	end)
 

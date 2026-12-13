@@ -34,10 +34,10 @@ The SHOP button on the screen opens the Robux shop. Until you paste an ID, an it
 
 | Name on Roblox  | Price  | Name in Config.Products | What it does                                          |
 |-----------------|--------|-------------------------|-------------------------------------------------------|
-| Starter Pack    |  99 R$ | StarterPack             | Better air tank, $2,500, a Luck Potion. Once per player |
-| Handful of Cash |  49 R$ | CashSmall               | 15 minutes of the player's own income (at least $2,500 x their world) |
-| Bag of Cash     | 129 R$ | CashMedium              | 1 hour of income (at least $12,000 x their world)     |
-| Treasure Vault  | 399 R$ | CashHuge                | 5 hours of income (at least $75,000 x their world)    |
+| Starter Pack    |  99 R$ | StarterPack             | Better air tank, $25K, a Luck Potion. Once per player |
+| Handful of Cash |  49 R$ | CashSmall               | 15 minutes of the player's own income (at least $25K x their world) |
+| Bag of Cash     | 129 R$ | CashMedium              | 1 hour of income (at least $120K x their world)     |
+| Treasure Vault  | 399 R$ | CashHuge                | 5 hours of income (at least $750K x their world)    |
 | 2x Cash Boost   |  39 R$ | MoneyBoost              | x2 cash for 30 minutes                                |
 | Luck Potion     |  49 R$ | LuckPotion              | x3 luck for 30 minutes                                |
 | Skip Rebirth    | 149 R$ | SkipRebirth             | Rebirth right away, keeps cash and gear               |

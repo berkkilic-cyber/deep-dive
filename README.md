@@ -30,7 +30,7 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
 5. **Aquarium and cash**: treasure becomes cash the moment you surface. Creatures go in your
    net: **carry them to your own aquarium** in the hub (a marker shows which tank is yours) and
    they start earning cash every second ("+$" pops over it). Everyone's tank stands side by side. **Upgrade your aquarium** with cash in the AQUARIUM panel: 7 tiers
-   (Glass, Big, Coral, Reef, Ocean, Royal, Atlantis) give more slots, up to x7 income, and
+   (Glass, Big, Coral, Reef, Ocean, Royal, Atlantis) give more slots, up to x64 income, and
    a fancier tank (plants, coral, bubbles, glowing trim, gold, rainbow). Kept when you rebirth.
 6. **Upgrade**: the **DIVE SHOP stall** in the hub sells, for cash, trainers (more Lungs per tap), air tanks (more air),
    flippers (swim faster) and harpoons (fewer taps, longer reach, more luck). The **SHOP**
@@ -134,7 +134,7 @@ what you saw (a screenshot of the **Output** window helps, View > Output).
 9. **Aquarium**: go back to the hub (BACK TO HUB portal or WORLDS > Hub). Your creatures
    swim in your tank with your name and $/s over it. Cash goes up every second.
    "+$..." floats up over your tank every second. Open AQUARIUM to see them and try SELL.
-   Once you have $2,500, press UPGRADE: the tank becomes a Big Tank with blue trim and
+   Once you have $25K, press UPGRADE: the tank becomes a Big Tank with blue trim and
    seaweed, the slots go up by 3 and every creature earns x1.25.
 10. **Shop**: tap SHOP: you're taken to the shop stall and the shop opens (walking up to the
     stall and pressing E opens it too). Buy the Snorkel in AIR TANKS. A yellow tank appears on your back

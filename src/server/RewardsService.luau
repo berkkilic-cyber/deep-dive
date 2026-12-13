@@ -144,7 +144,7 @@ local function testCode(player: Player, data, code: string): string?
 		local limit = Formulas.lungLimit(data.rebirths)
 		data.lungs = math.min(math.max(data.lungs, world.fullDepthLungs), limit)
 		data.highestLungs = math.max(data.highestLungs or 0, data.lungs)
-		data.cash += 5000 * world.lootMult
+		data.cash += 50000 * world.lootMult
 		text = ("TEST: %s is open! Rebirth %d, %s Lungs."):format(world.name, data.rebirths, Format.number(data.lungs))
 	elseif code == "TESTCASH" then
 		data.cash += math.max(1000000, data.cash * 9)

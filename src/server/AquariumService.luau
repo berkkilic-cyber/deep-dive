@@ -116,9 +116,8 @@ end
 local function dressTank(plot, level: number)
 	local tier = Config.AQUARIUM_TIERS[level] or Config.AQUARIUM_TIERS[1]
 	plot.decor:ClearAllChildren()
-	for _, name in { "Stand", "Lid" } do
-		local part = plot.model:FindFirstChild(name) :: BasePart?
-		if part then
+	for _, part in plot.model:GetChildren() do
+		if part:IsA("BasePart") and (part.Name == "Stand" or part.Name == "Lid") then
 			part.Color = tier.frame
 			part.Material = if level >= 6 then Enum.Material.Metal else Enum.Material.SmoothPlastic
 			part.Reflectance = if level >= 6 then 0.25 else 0

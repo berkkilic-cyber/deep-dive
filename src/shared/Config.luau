@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v15"
+Config.VERSION = "v16"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
@@ -79,12 +79,12 @@ Config.BIGGER_AQUARIUM_SLOTS = 6 -- extra slots from the Bigger Aquarium pass
 -- slots = extra slots on top of AQUARIUM_SLOTS, income = multiplies what your creatures earn.
 Config.AQUARIUM_TIERS = {
 	{ name = "Glass Tank", slots = 0, income = 1, cost = 0, frame = Color3.fromRGB(40, 40, 50) },
-	{ name = "Big Tank", slots = 3, income = 1.25, cost = 2500, frame = Color3.fromRGB(70, 120, 200) },
-	{ name = "Coral Tank", slots = 6, income = 1.5, cost = 60000, frame = Color3.fromRGB(255, 120, 140) },
-	{ name = "Reef Tank", slots = 10, income = 2, cost = 1500000, frame = Color3.fromRGB(60, 200, 160) },
-	{ name = "Ocean Tank", slots = 15, income = 3, cost = 50000000, frame = Color3.fromRGB(40, 90, 220) },
-	{ name = "Royal Tank", slots = 20, income = 4.5, cost = 2000000000, frame = Color3.fromRGB(255, 200, 40) },
-	{ name = "Atlantis Tank", slots = 28, income = 7, cost = 100000000000, frame = Color3.fromRGB(200, 120, 255) },
+	{ name = "Big Tank", slots = 3, income = 2, cost = 25000, frame = Color3.fromRGB(70, 120, 200) },
+	{ name = "Coral Tank", slots = 6, income = 4, cost = 1500000, frame = Color3.fromRGB(255, 120, 140) },
+	{ name = "Reef Tank", slots = 10, income = 8, cost = 75000000, frame = Color3.fromRGB(60, 200, 160) },
+	{ name = "Ocean Tank", slots = 15, income = 16, cost = 4000000000, frame = Color3.fromRGB(40, 90, 220) },
+	{ name = "Royal Tank", slots = 20, income = 32, cost = 250000000000, frame = Color3.fromRGB(255, 200, 40) },
+	{ name = "Atlantis Tank", slots = 28, income = 64, cost = 20000000000000, frame = Color3.fromRGB(200, 120, 255) },
 }
 -- When the aquarium is full, the weakest creature is sold for this many seconds of its income.
 Config.SELL_SECONDS = 60
@@ -116,13 +116,13 @@ Config.OFFLINE_MAX_HOURS = 8
 -- boost: a timed boost ("Money" = x2 cash, "Luck" = x2 luck) for boostMinutes
 -- potions: Luck Potions added to your bag (use them any time)
 Config.DAILY_REWARDS = {
-	{ cashMinutes = 5, minCash = 100 },
-	{ cashMinutes = 10, minCash = 250 },
+	{ cashMinutes = 5, minCash = 1000 },
+	{ cashMinutes = 10, minCash = 2500 },
 	{ boost = "Money", boostMinutes = 15 },
-	{ cashMinutes = 20, minCash = 600 },
+	{ cashMinutes = 20, minCash = 6000 },
 	{ boost = "Luck", boostMinutes = 15 },
-	{ cashMinutes = 30, minCash = 1500 },
-	{ cashMinutes = 60, minCash = 5000, potions = 1 },
+	{ cashMinutes = 30, minCash = 15000 },
+	{ cashMinutes = 60, minCash = 50000, potions = 1 },
 }
 
 -- Treasure Tide: every EVENT_EVERY_MINUTES the whole server gets x2 luck for EVENT_MINUTES.
@@ -134,7 +134,7 @@ Config.EVENT_LUCK = 2
 -- Change or add codes here and share them on social media / in update notes.
 -- cash, lungs, potions, boost ("Money"/"Luck") + boostMinutes
 Config.Codes = {
-	DEEPDIVE = { cash = 500, text = "+$500!" },
+	DEEPDIVE = { cash = 5000, text = "+$5K!" },
 	BUBBLES = { boost = "Luck", boostMinutes = 15, text = "x2 LUCK for 15 min!" },
 	LOSTCITY = { potions = 1, text = "+1 Luck Potion!" },
 }
@@ -198,17 +198,17 @@ Config.PASS_ORDER = { "DoubleCash", "DoubleLuck", "DoubleLungs", "AutoTrain", "B
 -- Cash packs grow with the player: they're worth `minutes` of the player's own cash per
 -- second, and never less than `minCash` x the loot multiplier of their best world.
 Config.Products = {
-	StarterPack = { id = 0, icon = "🎁", text = "STARTER PACK", info = "Better air tank, $2,500 and a Luck Potion. One time only!", once = true }, -- 99 R$
-	CashSmall = { id = 0, icon = "💵", text = "HANDFUL OF CASH", info = "A quick boost of cash.", minutes = 15, minCash = 2500 }, -- 49 R$
-	CashMedium = { id = 0, icon = "💰", text = "BAG OF CASH", info = "A big bag of cash.", minutes = 60, minCash = 12000 }, -- 129 R$
-	CashHuge = { id = 0, icon = "🏦", text = "TREASURE VAULT", info = "A huge pile of cash. Best value!", minutes = 300, minCash = 75000 }, -- 399 R$
+	StarterPack = { id = 0, icon = "🎁", text = "STARTER PACK", info = "Better air tank, $25K and a Luck Potion. One time only!", once = true }, -- 99 R$
+	CashSmall = { id = 0, icon = "💵", text = "HANDFUL OF CASH", info = "A quick boost of cash.", minutes = 15, minCash = 25000 }, -- 49 R$
+	CashMedium = { id = 0, icon = "💰", text = "BAG OF CASH", info = "A big bag of cash.", minutes = 60, minCash = 120000 }, -- 129 R$
+	CashHuge = { id = 0, icon = "🏦", text = "TREASURE VAULT", info = "A huge pile of cash. Best value!", minutes = 300, minCash = 750000 }, -- 399 R$
 	LuckPotion = { id = 0, icon = "🧪", text = "LUCK POTION", info = "x3 luck for 30 minutes." }, -- 49 R$
 	MoneyBoost = { id = 0, icon = "⏱", text = "2x CASH BOOST", info = "x2 cash for 30 minutes." }, -- 39 R$
 	SkipRebirth = { id = 0, icon = "⏩", text = "SKIP REBIRTH", info = "Rebirth right now, without filling your Lungs." }, -- 149 R$
 	AirRefill = { id = 0, icon = "🫧", text = "AIR REFILL", info = "Refill your air mid-dive and keep your loot." }, -- 25 R$
 }
 Config.PRODUCT_ORDER = { "StarterPack", "CashSmall", "CashMedium", "CashHuge", "MoneyBoost", "LuckPotion", "SkipRebirth", "AirRefill" }
-Config.STARTER_PACK = { tank = 3, cash = 2500, potions = 1 }
+Config.STARTER_PACK = { tank = 3, cash = 25000, potions = 1 }
 Config.MONEY_BOOST_MINUTES = 30
 
 ----------------------------------------------------------------------------
