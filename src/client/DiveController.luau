@@ -759,15 +759,9 @@ function DiveController.init(hud, remotes: Folder)
 			end
 			local text = ("Dive done! %d treasure, %d creature%s, %dm deep"):format(info.treasures, got, if got == 1 then "" else "s", info.meters)
 			hud.toast(text, Color3.fromRGB(160, 230, 255))
-			local sold = 0
-			for _, c in info.creatures do
-				if c.placed == "sold" then
-					sold += 1
-				end
-			end
-			if sold > 0 then
+			if got > 0 then
 				task.delay(1.5, function()
-					hud.toast(("Aquarium full: sold %d weaker creature%s. Rebirth or get a Bigger Aquarium!"):format(sold, if sold == 1 then "" else "s"), Color3.fromRGB(255, 200, 120))
+					hud.toast("Carry your creatures to YOUR AQUARIUM to make them earn!", Color3.fromRGB(255, 240, 140))
 				end)
 			end
 		end

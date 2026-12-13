@@ -119,6 +119,68 @@ local function usePotion(player: Player)
 	return true, ("LUCK POTION! x%d luck for %d minutes!"):format(Config.LUCK_POTION, Config.LUCK_POTION_MINUTES)
 end
 
+-- Test codes (Config.TEST_WORLD_CODES and friends): only the game's owner, or anyone
+-- inside Roblox Studio, can use them. Normal players get "That code doesn't work."
+local function isTester(player: Player): boolean
+	if not Config.TEST_CODES_ENABLED then
+		return false
+	end
+	if game:GetService("RunService"):IsStudio() then
+		return true
+	end
+	return game.CreatorType == Enum.CreatorType.User and game.CreatorId == player.UserId
+end
+
+local function testCode(player: Player, data, code: string): string?
+	local Worlds = require(ReplicatedStorage.Shared.Worlds)
+	local Formulas = require(ReplicatedStorage.Shared.Formulas)
+	local Gear = require(ReplicatedStorage.Shared.Gear)
+	local AquariumService = require(script.Parent.AquariumService)
+	local text: string? = nil
+	local worldId = Config.TEST_WORLD_CODES[code]
+	if worldId then
+		local world = Worlds.get(worldId)
+		data.rebirths = math.max(data.rebirths, world.rebirths)
+		local limit = Formulas.lungLimit(data.rebirths)
+		data.lungs = math.min(math.max(data.lungs, world.fullDepthLungs), limit)
+		data.highestLungs = math.max(data.highestLungs or 0, data.lungs)
+		data.cash += 5000 * world.lootMult
+		text = ("TEST: %s is open! Rebirth %d, %s Lungs."):format(world.name, data.rebirths, Format.number(data.lungs))
+	elseif code == "TESTCASH" then
+		data.cash += math.max(1000000, data.cash * 9)
+		text = "TEST: lots of cash!"
+	elseif code == "TESTLUNGS" then
+		local limit = Formulas.lungLimit(data.rebirths)
+		data.lungs = if limit == math.huge then math.max(data.lungs, 50000000) else limit
+		data.highestLungs = math.max(data.highestLungs or 0, data.lungs)
+		text = "TEST: Lungs are full!"
+	elseif code == "TESTREBIRTH" then
+		data.rebirths = math.min(data.rebirths + 1, Config.MAX_REBIRTHS)
+		data.lungs = 0
+		data.highestLungs = 0
+		text = "TEST: rebirth " .. data.rebirths
+	elseif code == "TESTGEAR" then
+		data.trainer = #Gear.Trainers
+		data.tank = #Gear.Tanks
+		data.flippers = #Gear.Flippers
+		data.harpoon = #Gear.Harpoons
+		text = "TEST: best gear!"
+	elseif code == "TESTRESET" then
+		data.rebirths, data.lungs, data.highestLungs, data.cash = 0, 0, 0, 0
+		data.trainer, data.tank, data.flippers, data.harpoon = 1, 1, 1, 1
+		data.aquarium, data.carry, data.aquariumLevel = {}, {}, 1
+		data.tutorialStep = 1
+		text = "TEST: everything reset."
+	end
+	if text then
+		PlayerState.sync(player)
+		AquariumService.refresh(player)
+		AquariumService.showCarry(player)
+		require(script.Parent.DiveService).equip(player)
+	end
+	return text
+end
+
 local function redeemCode(player: Player, code)
 	local data = DataService.get(player)
 	if not data then
@@ -128,6 +190,12 @@ local function redeemCode(player: Player, code)
 		return false, "That code doesn't work."
 	end
 	code = (code:upper():gsub("%s", ""))
+	if code:sub(1, 4) == "TEST" and isTester(player) then
+		local text = testCode(player, data, code)
+		if text then
+			return true, text
+		end
+	end
 	local reward = Config.Codes[code]
 	if not reward then
 		return false, "That code doesn't work."

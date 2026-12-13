@@ -495,7 +495,7 @@ function Decor.scenery(parent: Instance, hubSize: number, hubTop: number, worldC
 		if math.abs(x) < 70 and z > 30 and z < 100 then
 			return false
 		end
-		if math.abs(x) < 16 or z < -70 or x > reach - 34 or x < -reach + 52 then
+		if math.abs(x) < 16 or z < -56 or x > reach - 34 or x < -reach + 52 then
 			return false
 		end
 		if math.abs(x - 45) < 16 and math.abs(z - 20) < 14 then

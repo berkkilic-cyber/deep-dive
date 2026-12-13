@@ -94,6 +94,11 @@ function PlayerState.aquariumSlots(data): number
 		+ (if PlayerState.hasPass(data, "BiggerAquarium") then Config.BIGGER_AQUARIUM_SLOTS else 0)
 end
 
+-- How many creatures your net holds before you must carry them to your aquarium.
+function PlayerState.carryLimit(data): number
+	return if PlayerState.hasPass(data, "BigNet") then Config.BIG_NET_LIMIT else Config.CARRY_LIMIT
+end
+
 function PlayerState.createLeaderstats(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
@@ -137,6 +142,8 @@ function PlayerState.sync(player: Player)
 	player:SetAttribute("Lungs", data.lungs)
 	player:SetAttribute("CashPerSecond", PlayerState.incomePerSecond(data))
 	player:SetAttribute("AquariumLevel", select(2, PlayerState.aquariumTier(data)))
+	player:SetAttribute("Carrying", #(data.carry or {}))
+	player:SetAttribute("CarryLimit", PlayerState.carryLimit(data))
 	player:SetAttribute("Cash", data.cash)
 
 	local stats = player:FindFirstChild("leaderstats")

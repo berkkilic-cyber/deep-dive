@@ -27,13 +27,14 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
 4. **Get back up**: your **air** drains (faster when deep). Reach the surface before it runs
    out or you black out and drop half this dive's loot. (With the Air Refill product set up,
    you get a few seconds to buy more air and keep everything.)
-5. **Aquarium and cash**: treasure becomes cash the moment you surface. Creatures swim in
-   your glass tank in the hub and earn cash every second ("+$" pops over it). Everyone's tank
-   stands side by side. **Upgrade your aquarium** with cash in the AQUARIUM panel: 7 tiers
+5. **Aquarium and cash**: treasure becomes cash the moment you surface. Creatures go in your
+   net: **carry them to your own aquarium** in the hub (a marker shows which tank is yours) and
+   they start earning cash every second ("+$" pops over it). Everyone's tank stands side by side. **Upgrade your aquarium** with cash in the AQUARIUM panel: 7 tiers
    (Glass, Big, Coral, Reef, Ocean, Royal, Atlantis) give more slots, up to x7 income, and
    a fancier tank (plants, coral, bubbles, glowing trim, gold, rainbow). Kept when you rebirth.
-6. **Upgrade**: the **SHOP** sells trainers (more Lungs per tap), air tanks (more air),
-   flippers (swim faster) and harpoons (fewer taps, longer reach, more luck).
+6. **Upgrade**: the **DIVE SHOP stall** in the hub sells, for cash, trainers (more Lungs per tap), air tanks (more air),
+   flippers (swim faster) and harpoons (fewer taps, longer reach, more luck). The **SHOP**
+   button on screen is the Robux shop.
 7. **Rebirth**: when your Lungs hit your limit, **REBIRTH**. You lose Lungs, cash and gear,
    keep your aquarium, Luck Potions and collection book, and get a bigger training
    multiplier (x1.5, x2, x3, x4 ... up to x10 at the max of 10 rebirths), new training stations, a higher Lung limit
@@ -151,21 +152,32 @@ what you saw (a screenshot of the **Output** window helps, View > Output).
 
 ## Selling items (Robux) and the group bonus
 
-Everything you can sell stays hidden until you give it a Roblox ID, so nothing broken shows.
+The SHOP button on the screen is the Robux shop (passes on one tab, cash packs and boosts
+on the other). Items without an ID show "SOON" and can't be bought.
+**The full list of what to create, with names, prices and where to paste each ID, is in
+[MONETIZATION.md](MONETIZATION.md).**
 
-1. Publish the game (File > Publish to Roblox).
-2. Go to https://create.roblox.com, open your game, then **Monetization**.
-3. **Passes**: create 2x Luck (199 R$), Auto Train (149), 2x Cash (299), Bigger Aquarium (99),
-   VIP (249), and the training stations x25 (149), x50 (299) and x100 (599). Turn on "Item for sale" and copy each pass ID (the number in its address).
-4. **Developer Products**: create Luck Potion (49 R$), Air Refill (25) and Starter Pack (99).
-   Copy each product ID.
-5. Paste the numbers into `src/shared/Config.luau`: `Config.GamePasses` and the `id` of each
-   entry in `Config.Products`. Save. The STORE button, the offer card and AUTO appear.
-6. Group bonus: create a Roblox group and put its ID in `Config.GROUP_ID`. Members get +5% luck
-   and a FREE LUNGS button every 10 minutes.
+Group bonus: create a Roblox group and put its ID in `Config.GROUP_ID`. Members get +5% luck
+and a FREE LUNGS button every 10 minutes.
 
-Test purchases in Studio are free (Studio fakes them), so try them before you publish.
-The prices above are starting suggestions, not market data.
+## Carrying your catch
+
+Creatures you catch go in your net (a bubble over your head). They only start earning when
+you carry them to your own aquarium: walk up to your tank and they jump in. The net holds 6
+(`Config.CARRY_LIMIT`), or 18 with the Big Net pass. The middle tanks are given out first.
+
+## Test codes (owner only)
+
+Type these in the CODES box to try later worlds without grinding. They work only for the
+game's owner and inside Roblox Studio; normal players get "That code doesn't work."
+Set `Config.TEST_CODES_ENABLED = false` to switch them off completely.
+
+- `TESTRIVER`, `TESTSEA`, `TESTOCEAN`, `TESTDEEP`, `TESTABYSS`, `TESTCITY`: gives the rebirths,
+  Lungs and some cash for that world. Then use WORLDS to go there.
+- `TESTCASH` lots of cash, `TESTLUNGS` full Lungs, `TESTREBIRTH` +1 rebirth,
+  `TESTGEAR` best gear, `TESTRESET` start again from zero.
+
+(If the game is owned by a group instead of your own account, they work in Studio only.)
 
 ## Using real 3D models
 
@@ -198,7 +210,7 @@ src/server/             ServerScriptService.Server
   TrainingService       training stations, bonus bubbles, Auto Train
   ShopService, TravelService, RebirthService
   RewardsService        offline earnings, daily rewards, potions, codes, Treasure Tide
-  StoreService          game passes, developer products, group reward
+  StoreService          game passes, developer products, group reward (see MONETIZATION.md)
   SocialService         friend and group luck
   LeaderboardService    the 4 boards in the hub
   VisitService          saved aquarium snapshots, random / top visits, likes

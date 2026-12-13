@@ -93,4 +93,17 @@ function Formulas.treasureValue(treasure, world, rarity: string, depthShare: num
 	return math.floor(treasure.value * world.lootMult * (if r then r.mult else 1) * Formulas.depthBonus(depthShare))
 end
 
+-- What a cash pack (Config.Products.Cash...) is worth for this player right now:
+-- `minutes` of their cash per second, never less than minCash x their best world's loot.
+function Formulas.cashPack(pack, cashPerSecond: number, rebirths: number): number
+	local Worlds = require(script.Parent.Worlds)
+	local lootMult = 1
+	for _, world in Worlds.list do
+		if rebirths >= world.rebirths then
+			lootMult = math.max(lootMult, world.lootMult)
+		end
+	end
+	return math.floor(math.max(pack.minCash * lootMult, cashPerSecond * pack.minutes * 60))
+end
+
 return Formulas

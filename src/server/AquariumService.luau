@@ -220,7 +220,17 @@ end
 -- Public
 ----------------------------------------------------------------------------
 function AquariumService.assign(player: Player)
-	for _, plot in plots do
+	-- the middle tanks fill up first, so your aquarium is close to everything
+	local order = table.clone(plots)
+	local middle = (#plots + 1) / 2
+	table.sort(order, function(a, b)
+		local da, db = math.abs(a.index - middle), math.abs(b.index - middle)
+		if da == db then
+			return a.index < b.index
+		end
+		return da < db
+	end)
+	for _, plot in order do
 		if not plot.owner then
 			plot.owner = player
 			byPlayer[player] = plot
@@ -272,6 +282,127 @@ function AquariumService.add(_player: Player, data, entry): string
 	end
 	data.cash += sellValue(data, entry)
 	return "sold"
+end
+
+----------------------------------------------------------------------------
+-- Carrying: caught creatures ride in a bubble over your head until you bring them
+-- to your own tank. Walk up to it and they jump in and start earning.
+----------------------------------------------------------------------------
+function AquariumService.showCarry(player: Player)
+	local data = DataService.get(player)
+	local character = player.Character
+	if not data or not character then
+		return
+	end
+	local old = character:FindFirstChild("CarryNet")
+	if old then
+		old:Destroy()
+	end
+	local carry = data.carry or {}
+	local head = character:FindFirstChild("Head")
+	if #carry == 0 or not head or not head:IsA("BasePart") then
+		return
+	end
+	local best = carry[1]
+	for _, entry in carry do
+		if entry.income > best.income then
+			best = entry
+		end
+	end
+	local net = Instance.new("Model")
+	net.Name = "CarryNet"
+	local bubble = Instance.new("Part")
+	bubble.Name = "Bubble"
+	bubble.Shape = Enum.PartType.Ball
+	bubble.Size = Vector3.new(4.4, 4.4, 4.4)
+	bubble.Color = Color3.fromRGB(150, 220, 255)
+	bubble.Material = Enum.Material.Glass
+	bubble.Transparency = 0.6
+	bubble.CastShadow = false
+	bubble.Parent = net
+	net.PrimaryPart = bubble
+	local def = Worlds.creatures[best.id]
+	if def then
+		local ok, model = pcall(function()
+			local m = ModelLib.creature(def, 1)
+			ModelLib.fit(m, 3)
+			ModelLib.decorate(m, best.rarity, best.mutation)
+			return m
+		end)
+		if ok and model then
+			model:PivotTo(bubble.CFrame)
+			model.Parent = net
+		end
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(230, 44)
+	gui.StudsOffset = Vector3.new(0, 3.4, 0)
+	gui.MaxDistance = 120
+	gui.LightInfluence = 0
+	gui.Adornee = bubble
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromRGB(255, 240, 140)
+	label.TextStrokeTransparency = 0
+	label.Text = ("🐠 x%d  ➜ aquarium"):format(#carry)
+	label.Parent = gui
+	gui.Parent = bubble
+	net:PivotTo(head.CFrame * CFrame.new(0, 4.2, 0))
+	for _, d in net:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = head
+			w.Part1 = d
+			w.Parent = d
+		end
+	end
+	net.Parent = character
+end
+
+-- Empties the net into the aquarium. Returns how many creatures were carried.
+function AquariumService.deposit(player: Player, data): number
+	local carry = data.carry or {}
+	local count = #carry
+	if count == 0 then
+		return 0
+	end
+	local before = PlayerState.incomePerSecond(data)
+	local sold = 0
+	for _, entry in carry do
+		if AquariumService.add(player, data, entry) == "sold" then
+			sold += 1
+		end
+	end
+	data.carry = {}
+	AquariumService.refresh(player)
+	AquariumService.showCarry(player)
+	remotes.Deposited:FireClient(player, { count = count, sold = sold, income = PlayerState.incomePerSecond(data) - before })
+	return count
+end
+
+local function depositStep()
+	for player, data in DataService.all() do
+		local plot = byPlayer[player]
+		if not plot or #(data.carry or {}) == 0 or player:GetAttribute("Diving") then
+			continue
+		end
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local offset = root.Position - plot.tankCenter.Position
+			if Vector3.new(offset.X, 0, offset.Z).Magnitude <= Config.DEPOSIT_RANGE and math.abs(offset.Y) < 20 then
+				AquariumService.deposit(player, data)
+			end
+		end
+	end
 end
 
 -- Redraws the tank and sends the aquarium panel its data.
@@ -357,6 +488,17 @@ function AquariumService.init(plotList, remoteTable)
 		plot.decor = decor
 	end
 	remotes.AquariumAction.OnServerInvoke = onAction
+
+	-- carried creatures jump into your tank when you walk up to it
+	task.spawn(function()
+		while true do
+			task.wait(0.3)
+			local ok, err = pcall(depositStep)
+			if not ok then
+				warn("[Aquarium] " .. tostring(err))
+			end
+		end
+	end)
 
 	-- the aquarium pays out every second
 	task.spawn(function()

@@ -17,14 +17,28 @@ local AquariumService = require(script.Parent.AquariumService)
 
 local RebirthService = {}
 
-function RebirthService.init(remotes, hubSpawn: CFrame)
-	remotes.Rebirth.OnServerInvoke = function(player: Player)
+local remotes
+local hubSpawn: CFrame
+
+-- Does the rebirth. `skip` (the SKIP REBIRTH product) doesn't need full Lungs and keeps your
+-- cash and gear. Returns ok, message.
+function RebirthService.rebirth(player: Player, skip: boolean?): (boolean, string)
+	do
 		local data = DataService.get(player)
 		if not data then
 			return false, "Still loading..."
 		end
 		if data.rebirths >= Config.MAX_REBIRTHS then
 			return false, "You're at the max rebirth!"
+		end
+		if skip then
+			data.rebirths += 1
+			data.lungs = 0
+			data.highestLungs = 0
+			PlayerState.sync(player)
+			AquariumService.refresh(player)
+			remotes.Rebirthed:FireAllClients(player.UserId, data.rebirths)
+			return true, ("REBIRTH %d! Training x%s"):format(data.rebirths, tostring(Formulas.rebirthMult(data.rebirths)))
 		end
 		if DiveService.isDiving(player) then
 			return false, "Swim back up first!"
@@ -61,6 +75,14 @@ function RebirthService.init(remotes, hubSpawn: CFrame)
 			end
 		end
 		return true, ("REBIRTH %d! Training x%s"):format(data.rebirths, tostring(Formulas.rebirthMult(data.rebirths)))
+	end
+end
+
+function RebirthService.init(remoteTable, spawn: CFrame)
+	remotes = remoteTable
+	hubSpawn = spawn
+	remotes.Rebirth.OnServerInvoke = function(player: Player)
+		return RebirthService.rebirth(player, false)
 	end
 end
 

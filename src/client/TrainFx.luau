@@ -45,9 +45,33 @@ local function setBubbles(character: Model, on: boolean)
 	(emitter :: ParticleEmitter).Enabled = on
 end
 
+-- We bend the joints themselves (their C0), on top of whatever animation is playing.
+-- Each joint's normal C0 is remembered so it can be put back when training stops.
+local rest: { [Motor6D]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
+
+local function pose(j: Motor6D?, offset: CFrame)
+	if not j then
+		return
+	end
+	if not rest[j] then
+		rest[j] = j.C0
+	end
+	j.C0 = rest[j] * offset
+end
+
+local function relax(character: Model)
+	for _, d in character:GetDescendants() do
+		if d:IsA("Motor6D") and rest[d] then
+			d.C0 = rest[d]
+			rest[d] = nil
+		end
+	end
+end
+
 function TrainFx.init(player: Player)
-	-- arm pumps + bob for everyone who is training (after the normal animations each frame)
-	RunService.Stepped:Connect(function()
+	local posing: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	-- arm pumps + bob for everyone who is training
+	RunService.Heartbeat:Connect(function()
 		local t = os.clock()
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
@@ -55,14 +79,17 @@ function TrainFx.init(player: Player)
 				continue
 			end
 			local training = (other:GetAttribute("Station") or 0) > 0
+			local hum = character:FindFirstChildOfClass("Humanoid")
+			local still = hum == nil or hum.MoveDirection.Magnitude < 0.1
 			setBubbles(character, training)
-			if not training then
+			if not (training and still) then
+				if posing[character] then
+					posing[character] = nil
+					relax(character) -- walking across the pad: back to normal
+				end
 				continue
 			end
-			local hum = character:FindFirstChildOfClass("Humanoid")
-			if hum and hum.MoveDirection.Magnitude > 0.1 then
-				continue -- walking across the pad: let the walk animation play
-			end
+			posing[character] = true
 			local wave = (math.sin(t * math.pi * 2 * PUMPS_PER_SECOND) + 1) / 2 -- 0..1
 			local lift = math.rad(40 + wave * 130)
 			local bob = CFrame.new(0, -0.25 * (1 - wave), 0)
@@ -70,30 +97,15 @@ function TrainFx.init(player: Player)
 			local rs = joint(character, "RightUpperArm", "RightShoulder")
 			local ls = joint(character, "LeftUpperArm", "LeftShoulder")
 			if rs and ls then
-				rs.Transform = CFrame.Angles(lift, 0, 0)
-				ls.Transform = CFrame.Angles(lift, 0, 0)
-				local re = joint(character, "RightLowerArm", "RightElbow")
-				local le = joint(character, "LeftLowerArm", "LeftElbow")
-				if re and le then
-					re.Transform = CFrame.Angles(math.rad(70 * (1 - wave)), 0, 0)
-					le.Transform = CFrame.Angles(math.rad(70 * (1 - wave)), 0, 0)
-				end
-				local root = joint(character, "LowerTorso", "Root")
-				if root then
-					root.Transform = bob
-				end
+				pose(rs, CFrame.Angles(lift, 0, 0))
+				pose(ls, CFrame.Angles(lift, 0, 0))
+				pose(joint(character, "RightLowerArm", "RightElbow"), CFrame.Angles(math.rad(70 * (1 - wave)), 0, 0))
+				pose(joint(character, "LeftLowerArm", "LeftElbow"), CFrame.Angles(math.rad(70 * (1 - wave)), 0, 0))
+				pose(joint(character, "LowerTorso", "Root"), bob)
 			else
 				-- R6 characters
-				local r6r = joint(character, "Torso", "Right Shoulder")
-				local r6l = joint(character, "Torso", "Left Shoulder")
-				if r6r and r6l then
-					r6r.Transform = CFrame.Angles(0, 0, lift)
-					r6l.Transform = CFrame.Angles(0, 0, -lift)
-				end
-				local root = joint(character, "HumanoidRootPart", "RootJoint")
-				if root then
-					root.Transform = bob
-				end
+				pose(joint(character, "Torso", "Right Shoulder"), CFrame.Angles(0, 0, lift))
+				pose(joint(character, "Torso", "Left Shoulder"), CFrame.Angles(0, 0, -lift))
 			end
 		end
 	end)

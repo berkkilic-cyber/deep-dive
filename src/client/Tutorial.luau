@@ -179,20 +179,19 @@ function Tutorial.init(hud, remotes: Folder, ui)
 		},
 		{
 			text = function()
-				return "Your creatures swim in YOUR AQUARIUM in the hub and earn cash every second. Go see!"
+				return "CARRY your creatures to YOUR AQUARIUM in the hub (press GO TO BASE, then follow the trail). They earn cash there!"
 			end,
 			part = myPlot,
 			done = function()
 				local plot, me = myPlot(), root()
-				return plot ~= nil and me ~= nil and (plot.Position - me.Position).Magnitude < 28
+				return plot ~= nil and me ~= nil and (plot.Position - me.Position).Magnitude < 20
 			end,
 		},
 		{
 			text = function()
-				return "Buy a better AIR TANK in the SHOP to stay down longer!"
+				return "Buy a better AIR TANK at the DIVE SHOP stall to stay down longer!"
 			end,
 			part = shopStall,
-			button = ui.shop,
 			done = function()
 				return attr("Tank") >= 2
 			end,

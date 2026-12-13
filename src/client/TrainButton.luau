@@ -40,14 +40,29 @@ function TrainButton.init(player: Player, hud, remotes: Folder)
 	local function refresh()
 		local mult = player:GetAttribute("Station") or 0
 		local diving = player:GetAttribute("Diving") == true
-		if mult > 0 and not diving then
+		local limit = player:GetAttribute("LungLimit") or -1
+		local full = limit > 0 and (player:GetAttribute("Lungs") or 0) >= limit
+		local locked = player:GetAttribute("StationLocked") or 0
+		if mult > 0 and not diving and full then
 			status.Visible = true
+			status.TextColor3 = Color3.fromRGB(255, 120, 220)
+			status.Text = "LUNGS FULL!  Press REBIRTH to keep growing"
+		elseif mult > 0 and not diving then
+			status.Visible = true
+			status.TextColor3 = Color3.fromRGB(140, 255, 180)
 			status.Text = ("TRAINING x%d   +%s Lungs/s"):format(mult, Format.number(player:GetAttribute("StationRate") or 0))
+		elseif locked > 0 and not diving and Config.STATIONS[locked] then
+			local station = Config.STATIONS[locked]
+			status.Visible = true
+			status.TextColor3 = Color3.fromRGB(255, 150, 120)
+			status.Text = if station.pass
+				then ("🔒 The x%d station needs a pass (see SHOP)"):format(station.mult)
+				else ("🔒 x%d opens at %d rebirths. Use an open station!"):format(station.mult, station.rebirths)
 		else
 			status.Visible = false
 		end
 	end
-	for _, name in { "Station", "StationRate", "Diving" } do
+	for _, name in { "Station", "StationRate", "Diving", "StationLocked", "Lungs", "LungLimit" } do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	refresh()

@@ -14,6 +14,8 @@ local DiveService = require(script.Parent.DiveService)
 local AquariumService = require(script.Parent.AquariumService)
 local RewardsService = require(script.Parent.RewardsService)
 local TrainingService = require(script.Parent.TrainingService)
+local RebirthService = require(script.Parent.RebirthService)
+local Formulas = require(ReplicatedStorage.Shared.Formulas)
 
 local StoreService = {}
 
@@ -40,7 +42,7 @@ end
 
 -- Things a pass changes right away.
 local function passGranted(player: Player, name: string)
-	if name == "BiggerAquarium" then
+	if name == "BiggerAquarium" or name == "DoubleCash" then
 		AquariumService.refresh(player)
 	end
 	PlayerState.sync(player)
@@ -70,6 +72,22 @@ local function grantProduct(player: Player, data, key: string): string
 		end
 		data.refills += 1
 		return "AIR REFILL saved for your next dive!"
+	elseif key == "MoneyBoost" then
+		RewardsService.addBoost(data, "Money", Config.MONEY_BOOST_MINUTES)
+		return ("x%d CASH for %d minutes!"):format(Config.BOOST_MONEY, Config.MONEY_BOOST_MINUTES)
+	elseif key == "SkipRebirth" then
+		local ok, message = RebirthService.rebirth(player, true)
+		if ok then
+			return message
+		end
+		-- already at the max: give a Treasure Vault instead, so the purchase is never wasted
+		local amount = Formulas.cashPack(Config.Products.CashHuge, PlayerState.incomePerSecond(data), data.rebirths)
+		data.cash += amount
+		return "MAX REBIRTH already! You got " .. Format.cash(amount) .. " instead."
+	elseif Config.Products[key] and Config.Products[key].minCash then
+		local amount = Formulas.cashPack(Config.Products[key], PlayerState.incomePerSecond(data), data.rebirths)
+		data.cash += amount
+		return "+" .. Format.cash(amount) .. "!"
 	elseif key == "StarterPack" then
 		local pack = Config.STARTER_PACK
 		data.starterBought = true

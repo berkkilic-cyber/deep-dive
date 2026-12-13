@@ -48,11 +48,11 @@ Config.DEEP_AIR_DRAIN = 2
 Config.WALK_SPEED = 16 -- on land
 Config.RUN_SPEED = 28 -- on land with RUN switched on
 Config.BASE_SWIM_SPEED = 16 -- studs per second (flippers multiply it)
-Config.RISE_SPEED = 9 -- how fast you float up when you let go of DIVE
+Config.RISE_SPEED = 11 -- how fast you float up when you let go of DIVE
 Config.GRAB_RANGE = 14 -- how close you must be to tap a treasure
 Config.AUTO_GRAB_RANGE = 5 -- swim right into treasure and it's grabbed for you
 Config.TREASURES_PER_DIVE = 28
-Config.CREATURES_PER_DIVE = 14
+Config.CREATURES_PER_DIVE = 20
 -- Out of air: you black out and drop this share of the dive's loot.
 Config.BLACKOUT_LOSS = 0.5
 -- If the Air Refill product is set up, you get this many seconds to buy it before blacking out.
@@ -64,6 +64,11 @@ Config.MIN_DEPTH_SHARE = 0.25
 ----------------------------------------------------------------------------
 -- Aquarium
 ----------------------------------------------------------------------------
+-- Creatures you catch go in your net. They only start earning once you carry them
+-- to your own aquarium in the hub (walk up to your tank).
+Config.CARRY_LIMIT = 6 -- creatures your net holds
+Config.BIG_NET_LIMIT = 18 -- with the Big Net pass
+Config.DEPOSIT_RANGE = 20 -- how close to your tank (studs) counts as "there"
 Config.AQUARIUM_SLOTS = 12 -- creatures earning cash at once
 Config.BIGGER_AQUARIUM_SLOTS = 6 -- extra slots from the Bigger Aquarium pass
 -- Aquarium upgrades, bought with cash in the AQUARIUM panel. Kept when you rebirth.
@@ -139,13 +144,16 @@ Config.MAX_REBIRTHS = 10
 Config.REBIRTH_ICON = ""
 
 ----------------------------------------------------------------------------
--- Paid items. Create them on create.roblox.com (see README "Selling items"),
--- then paste the numbers here. Anything left at 0 stays hidden in the game.
+-- Paid items (Robux). Create them on create.roblox.com (see README "Selling items"),
+-- then paste the numbers here. Anything left at 0 shows as "SOON" in the SHOP and
+-- can't be bought. The prices are set on the Roblox website, not here.
 ----------------------------------------------------------------------------
 Config.GamePasses = {
-	DoubleLuck = 0, -- x2 luck forever (199 R$ suggested)
+	DoubleCash = 0, -- x2 cash forever (299 R$ suggested)
+	DoubleLuck = 0, -- x2 luck forever (199 R$)
+	DoubleLungs = 0, -- x2 Lungs from all training forever (249 R$)
 	AutoTrain = 0, -- trains for you while you dive or are idle (149 R$)
-	DoubleCash = 0, -- x2 cash forever (299 R$)
+	BigNet = 0, -- carry 18 creatures instead of 6 (99 R$)
 	BiggerAquarium = 0, -- +6 aquarium slots (99 R$)
 	VIP = 0, -- chat tag, VIP lounge, +10% luck (249 R$)
 	TrainX25 = 0, -- opens the x25 training station (149 R$)
@@ -153,9 +161,11 @@ Config.GamePasses = {
 	TrainX100 = 0, -- opens the x100 training station (599 R$)
 }
 Config.GamePassText = {
-	DoubleLuck = "2x LUCK",
-	AutoTrain = "AUTO TRAIN",
 	DoubleCash = "2x CASH",
+	DoubleLuck = "2x LUCK",
+	DoubleLungs = "2x LUNGS",
+	AutoTrain = "AUTO TRAIN",
+	BigNet = "BIG NET",
 	BiggerAquarium = "BIGGER AQUARIUM",
 	VIP = "VIP",
 	TrainX25 = "x25 STATION",
@@ -163,25 +173,57 @@ Config.GamePassText = {
 	TrainX100 = "x100 STATION",
 }
 Config.GamePassInfo = {
-	DoubleLuck = "Doubles your luck forever. More rare and mutated catches!",
-	AutoTrain = "Trains your Lungs anywhere, even while you dive.",
 	DoubleCash = "Doubles all cash you earn. Forever.",
-	BiggerAquarium = "+6 aquarium slots, so more creatures earn at once.",
+	DoubleLuck = "Doubles your luck forever. More rare catches!",
+	DoubleLungs = "Doubles the Lungs you get from training. Forever.",
+	AutoTrain = "Trains your Lungs anywhere, even while you dive.",
+	BigNet = "Carry 18 creatures at once instead of 6.",
+	BiggerAquarium = "+6 aquarium slots, so more creatures earn.",
 	VIP = "VIP chat tag, the VIP lounge and +10% luck.",
 	TrainX25 = "Opens the x25 training station forever.",
 	TrainX50 = "Opens the x50 training station forever.",
-	TrainX100 = "Opens the x100 training station forever. The strongest!",
+	TrainX100 = "Opens the x100 station forever. The strongest!",
 }
-Config.PASS_ORDER = { "DoubleLuck", "DoubleCash", "AutoTrain", "TrainX25", "TrainX50", "TrainX100", "BiggerAquarium", "VIP" }
+Config.GamePassIcon = {
+	DoubleCash = "💰", DoubleLuck = "🍀", DoubleLungs = "🫁", AutoTrain = "🤖", BigNet = "🥅",
+	BiggerAquarium = "🐠", VIP = "👑", TrainX25 = "🏋", TrainX50 = "🏋", TrainX100 = "🏋",
+}
+Config.PASS_ORDER = { "DoubleCash", "DoubleLuck", "DoubleLungs", "AutoTrain", "BigNet", "BiggerAquarium", "VIP", "TrainX25", "TrainX50", "TrainX100" }
 
--- Developer products (can be bought again, except the Starter Pack).
+-- Developer products (can be bought again and again, except the Starter Pack).
+-- Cash packs grow with the player: they're worth `minutes` of the player's own cash per
+-- second, and never less than `minCash` x the loot multiplier of their best world.
 Config.Products = {
-	LuckPotion = { id = 0, text = "LUCK POTION", info = "x3 luck for 30 minutes (49 R$)" },
-	AirRefill = { id = 0, text = "AIR REFILL", info = "Refill your air mid-dive and keep your loot (25 R$)" },
-	StarterPack = { id = 0, text = "STARTER PACK", info = "Better air tank, $2,500 and a Luck Potion. One time only! (99 R$)", once = true },
+	StarterPack = { id = 0, icon = "🎁", text = "STARTER PACK", info = "Better air tank, $2,500 and a Luck Potion. One time only!", once = true }, -- 99 R$
+	CashSmall = { id = 0, icon = "💵", text = "HANDFUL OF CASH", info = "A quick boost of cash.", minutes = 15, minCash = 2500 }, -- 49 R$
+	CashMedium = { id = 0, icon = "💰", text = "BAG OF CASH", info = "A big bag of cash.", minutes = 60, minCash = 12000 }, -- 129 R$
+	CashHuge = { id = 0, icon = "🏦", text = "TREASURE VAULT", info = "A huge pile of cash. Best value!", minutes = 300, minCash = 75000 }, -- 399 R$
+	LuckPotion = { id = 0, icon = "🧪", text = "LUCK POTION", info = "x3 luck for 30 minutes." }, -- 49 R$
+	MoneyBoost = { id = 0, icon = "⏱", text = "2x CASH BOOST", info = "x2 cash for 30 minutes." }, -- 39 R$
+	SkipRebirth = { id = 0, icon = "⏩", text = "SKIP REBIRTH", info = "Rebirth right now, without filling your Lungs." }, -- 149 R$
+	AirRefill = { id = 0, icon = "🫧", text = "AIR REFILL", info = "Refill your air mid-dive and keep your loot." }, -- 25 R$
 }
-Config.PRODUCT_ORDER = { "StarterPack", "LuckPotion", "AirRefill" }
+Config.PRODUCT_ORDER = { "StarterPack", "CashSmall", "CashMedium", "CashHuge", "MoneyBoost", "LuckPotion", "SkipRebirth", "AirRefill" }
 Config.STARTER_PACK = { tank = 3, cash = 2500, potions = 1 }
+Config.MONEY_BOOST_MINUTES = 30
+
+----------------------------------------------------------------------------
+-- Test codes: for trying the later worlds without grinding. They work ONLY for the
+-- game's owner and inside Roblox Studio, never for normal players.
+-- Set TEST_CODES_ENABLED = false to switch them off completely.
+-- TESTRIVER, TESTSEA, TESTOCEAN, TESTDEEP, TESTABYSS, TESTCITY: enough rebirths, Lungs
+--   and cash for that world. TESTCASH: lots of cash. TESTLUNGS: fill your Lungs.
+--   TESTREBIRTH: +1 rebirth. TESTGEAR: best gear. TESTRESET: start over from zero.
+----------------------------------------------------------------------------
+Config.TEST_CODES_ENABLED = true
+Config.TEST_WORLD_CODES = {
+	TESTRIVER = "River",
+	TESTSEA = "Sea",
+	TESTOCEAN = "Ocean",
+	TESTDEEP = "DeepOcean",
+	TESTABYSS = "Abyss",
+	TESTCITY = "LostCity",
+}
 
 -- Free Lungs every few minutes for members of your Roblox group (0 = turned off).
 -- Members also get +5% luck (GROUP_LUCK).

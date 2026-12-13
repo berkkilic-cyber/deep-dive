@@ -1,6 +1,7 @@
--- Robux store: a pulsing offer card (Starter Pack, or 2x LUCK once that's bought), a STORE
--- panel with every game pass and product, and the free group reward button.
--- Items whose ID is still 0 in Config are hidden, so nothing shows until you set them up.
+-- The Robux SHOP (the SHOP button on the left): game passes on one tab, cash packs and
+-- boosts on the other, plus a pulsing offer card and the free group reward button.
+-- Items whose ID is still 0 in Config show "SOON" and can't be bought yet.
+-- (Gear for in-game cash is sold at the DIVE SHOP stall in the hub: see Shop.luau.)
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
 local UiKit = require(script.Parent.UiKit)
 local Juice = require(script.Parent.Juice)
 
@@ -30,32 +32,30 @@ local function price(id: number, infoType: Enum.InfoType): string
 	return text
 end
 
-function Store.anyForSale(): boolean
-	for _, id in Config.GamePasses do
-		if id ~= 0 then
-			return true
-		end
-	end
-	for _, p in Config.Products do
-		if p.id ~= 0 then
-			return true
-		end
-	end
-	return false
-end
-
 function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButton, groupButton: TextButton)
 	local purchased = remotes:WaitForChild("Purchased") :: RemoteEvent
 	local claimGroup = remotes:WaitForChild("ClaimGroupReward") :: RemoteFunction
-	storeButton.Visible = Store.anyForSale()
+	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
+	local GREY = Color3.fromRGB(110, 110, 120)
 
 	local function ownsPass(name: string): boolean
 		return player:GetAttribute("Pass_" .. name) == true
 	end
+	local function soon()
+		hud.toast("Coming soon!", Color3.fromRGB(255, 200, 120))
+	end
 	local function buyPass(name: string)
+		if Config.GamePasses[name] == 0 then
+			soon()
+			return
+		end
 		MarketplaceService:PromptGamePassPurchase(player, Config.GamePasses[name])
 	end
 	local function buyProduct(key: string)
+		if Config.Products[key].id == 0 then
+			soon()
+			return
+		end
 		MarketplaceService:PromptProductPurchase(player, Config.Products[key].id)
 	end
 
@@ -83,7 +83,7 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 			end
 		else
 			for _, name in Config.PASS_ORDER do
-				if Config.GamePasses[name] ~= 0 and not ownsPass(name) then
+				if Config.GamePasses[name] ~= 0 and not ownsPass(name) then -- only real, buyable offers
 					card.Text = Config.GamePassText[name]
 					tag.Text = "FOREVER!"
 					featured = function()
@@ -107,46 +107,95 @@ function Store.init(player: Player, hud, remotes: Folder, storeButton: TextButto
 	refreshCard()
 
 	------------------------------------------------------------------------
-	-- STORE panel
+	-- SHOP panel: two tabs
 	------------------------------------------------------------------------
-	local panel = UiKit.panel(hud.screen, "STORE", Vector2.new(540, 480), GREEN)
-	local list = UiKit.scroll(panel.body)
+	local panel = UiKit.panel(hud.screen, "SHOP", Vector2.new(600, 540), GREEN)
+	local tabs = UiKit.new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
+	UiKit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), Parent = tabs })
+	local listHolder = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 1, -112), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
+	local list = UiKit.scroll(listHolder)
+	-- gear for cash lives at the stall: a shortcut there
+	local gearButton = UiKit.button({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, 0),
+		Size = UDim2.new(1, -12, 0, 48),
+		Text = "⚓ Gear for cash: GO TO THE DIVE SHOP",
+		BackgroundColor3 = Color3.fromRGB(40, 150, 255),
+		ZIndex = 32,
+		Parent = panel.body,
+	})
+	gearButton.Activated:Connect(function()
+		panel.toggle()
+		local ok, message = travel:InvokeServer("Shop")
+		if not ok and message and message ~= "" then
+			hud.toast(message, Color3.fromRGB(255, 120, 120))
+		end
+	end)
+
+	local currentTab = "items"
+	local tabButtons = {}
 	local function render()
 		UiKit.clear(list)
 		local rows = {}
 		local order = 0
-		for _, key in Config.PRODUCT_ORDER do
-			local product = Config.Products[key]
-			local hidden = product.id == 0 or (key == "StarterPack" and player:GetAttribute("StarterBought") == true)
-			if not hidden then
-				order += 1
-				local row = UiKit.row(list, order, product.text, product.info, "...", GREEN)
-				row.button.Activated:Connect(function()
-					buyProduct(key)
-				end)
-				table.insert(rows, { button = row.button, id = product.id, infoType = Enum.InfoType.Product, owned = false })
+		if currentTab == "items" then
+			for _, key in Config.PRODUCT_ORDER do
+				local product = Config.Products[key]
+				local hidden = (key == "StarterPack" and player:GetAttribute("StarterBought") == true)
+					or (key == "SkipRebirth" and (player:GetAttribute("Rebirths") or 0) >= Config.MAX_REBIRTHS)
+				if not hidden then
+					order += 1
+					local info = product.info
+					if product.minCash then
+						local amount = Formulas.cashPack(product, player:GetAttribute("CashPerSecond") or 0, player:GetAttribute("Rebirths") or 0)
+						info = "+" .. Format.cash(amount) .. " right now. " .. info
+					end
+					local forSale = product.id ~= 0
+					local row = UiKit.row(list, order, (product.icon or "") .. " " .. product.text, info, if forSale then "..." else "SOON", if forSale then GREEN else GREY)
+					row.button.Activated:Connect(function()
+						buyProduct(key)
+					end)
+					if forSale then
+						table.insert(rows, { button = row.button, id = product.id, infoType = Enum.InfoType.Product })
+					end
+				end
 			end
-		end
-		for _, name in Config.PASS_ORDER do
-			local id = Config.GamePasses[name]
-			if id ~= 0 then
+		else
+			for _, name in Config.PASS_ORDER do
+				local id = Config.GamePasses[name]
 				order += 1
 				local owned = ownsPass(name)
-				local row = UiKit.row(list, order, Config.GamePassText[name], Config.GamePassInfo[name], if owned then "OWNED" else "...", if owned then Color3.fromRGB(110, 110, 110) else GREEN)
+				local forSale = id ~= 0
+				local text = if owned then "OWNED" elseif forSale then "..." else "SOON"
+				local row = UiKit.row(list, order, (Config.GamePassIcon[name] or "") .. " " .. Config.GamePassText[name], Config.GamePassInfo[name], text, if owned or not forSale then GREY else GREEN)
 				if not owned then
 					row.button.Activated:Connect(function()
 						buyPass(name)
 					end)
+					if forSale then
+						table.insert(rows, { button = row.button, id = id, infoType = Enum.InfoType.GamePass })
+					end
 				end
-				table.insert(rows, { button = row.button, id = id, infoType = Enum.InfoType.GamePass, owned = owned })
 			end
+		end
+		for key, b in tabButtons do
+			b.BackgroundColor3 = if key == currentTab then GREEN else Color3.fromRGB(60, 70, 100)
 		end
 		task.spawn(function()
 			for _, r in rows do
-				if not r.owned then
-					r.button.Text = price(r.id, r.infoType)
+				local text = price(r.id, r.infoType)
+				if r.button.Parent then
+					r.button.Text = text
 				end
 			end
+		end)
+	end
+	for _, tab in { { key = "items", title = "💰 CASH & BOOSTS" }, { key = "passes", title = "⭐ PASSES (forever)" } } do
+		local b = UiKit.button({ Size = UDim2.new(0.5, -3, 1, 0), Text = tab.title, ZIndex = 32, Parent = tabs })
+		tabButtons[tab.key] = b
+		b.Activated:Connect(function()
+			currentTab = tab.key
+			render()
 		end)
 	end
 	panel.opened:Connect(render)

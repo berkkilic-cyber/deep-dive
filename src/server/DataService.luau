@@ -28,6 +28,7 @@ local function defaultData()
 		flippers = 1,
 		harpoon = 1,
 		aquarium = {}, -- { { id = creatureId, rarity, size, mutation?, income } }, best first
+		carry = {}, -- creatures in your net, not yet carried to your aquarium (same shape as aquarium)
 		aquariumLevel = 1, -- aquarium upgrade tier (Config.AQUARIUM_TIERS), kept on rebirth
 		discovered = {}, -- [creatureId] = true (collection book)
 		mutations = {}, -- [creatureId] = { [mutation] = true }

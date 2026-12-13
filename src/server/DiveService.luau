@@ -76,6 +76,8 @@ end
 -- Pick a definition that lives at this depth share, leaning toward the deepest ones allowed.
 local RARE_CHANCE = 0.08 -- how often a rare creature (whales, crocodile...) shows up where it can
 
+local netFullNotice: { [Player]: number } = {}
+
 local function pickDef(list, share: number, rng: Random)
 	local eligible, rare = {}, {}
 	for _, def in list do
@@ -89,10 +91,20 @@ local function pickDef(list, share: number, rng: Random)
 	if #eligible == 0 then
 		return list[1]
 	end
-	if rng:NextNumber() < 0.45 then
-		return eligible[#eligible]
+	-- every kind that lives here gets a fair chance (so you see lots of different ones),
+	-- with the deeper, more valuable kinds a little more likely
+	local total = 0
+	for _, def in eligible do
+		total += 1 + def.minDepth * 1.5
 	end
-	return eligible[rng:NextInteger(1, #eligible)]
+	local roll = rng:NextNumber() * total
+	for _, def in eligible do
+		roll -= 1 + def.minDepth * 1.5
+		if roll <= 0 then
+			return def
+		end
+	end
+	return eligible[#eligible]
 end
 
 local function makeSpawns(world, place, harpoonLevel: number)
@@ -266,13 +278,14 @@ local function endDive(player: Player, reason: string)
 	if newRecord then
 		data.stats.deepest = meters
 	end
+	-- creatures go in your net: carry them to your aquarium to make them earn
 	local results = {}
 	for _, entry in dive.bag.creatures do
-		local placed = AquariumService.add(player, data, entry)
-		table.insert(results, { id = entry.id, rarity = entry.rarity, size = entry.size, mutation = entry.mutation, income = entry.income, placed = placed })
+		table.insert(data.carry, entry)
+		table.insert(results, { id = entry.id, rarity = entry.rarity, size = entry.size, mutation = entry.mutation, income = entry.income, placed = "carried" })
 	end
 	PlayerState.sync(player)
-	AquariumService.refresh(player)
+	AquariumService.showCarry(player)
 	remotes.DiveEnded:FireClient(player, {
 		reason = reason,
 		cash = dive.bag.cash,
@@ -446,7 +459,16 @@ local function onGrab(player: Player, lootId)
 		return
 	end
 
-	-- creature: one harpoon hit
+	-- creature: is there room in the net?
+	if #data.carry + #dive.bag.creatures >= PlayerState.carryLimit(data) then
+		remotes.GrabResult:FireClient(player, { id = lootId, kind = "creature", done = false, hits = spawn.hits, needed = spawn.needed })
+		if (netFullNotice[player] or 0) < os.clock() then
+			netFullNotice[player] = os.clock() + 4
+			remotes.Notify:FireClient(player, "Your net is FULL! Carry your creatures to your aquarium.", Color3.fromRGB(255, 200, 120))
+		end
+		return
+	end
+	-- one harpoon hit
 	spawn.hits += 1
 	if spawn.hits < spawn.needed then
 		remotes.GrabResult:FireClient(player, { id = lootId, kind = "creature", done = false, hits = spawn.hits, needed = spawn.needed })
@@ -486,6 +508,7 @@ local function onGrab(player: Player, lootId)
 		bagCash = dive.bag.cash,
 		bagCreatures = #dive.bag.creatures,
 	})
+	PlayerState.sync(player)
 	-- tell the whole server about the really lucky ones
 	if Rolls.rarityIndex(roll.rarity) >= Rolls.rarityIndex(Config.ANNOUNCE_RARITY) or roll.mutation then
 		remotes.Announce:FireAllClients({
@@ -580,6 +603,7 @@ function DiveService.removePlayer(player: Player)
 		endDive(player, "surfaced") -- leaving mid-dive keeps the loot (it saves right after)
 	end
 	grabWindow[player] = nil
+	netFullNotice[player] = nil
 end
 
 function DiveService.init(remoteTable, places, hubSpawn: CFrame)

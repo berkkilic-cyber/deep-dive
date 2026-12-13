@@ -16,6 +16,7 @@ local EVENTS = {
 	"GrabResult", -- server -> client: (info) what that tap did
 	"OutOfAir", -- server -> client: (seconds) out of air: buy an Air Refill or black out
 	"DiveEnded", -- server -> client: (info) back at the surface (or blacked out)
+	"Deposited", -- server -> client: ({ count, income, sold }) your net was emptied into your aquarium
 	"Aquarium", -- server -> client: (snapshot) your creatures, slots, collection book
 	"Purchased", -- server -> client: (text) a purchase went through: celebrate
 	"DailyReward", -- server -> client: (info) daily reward popup

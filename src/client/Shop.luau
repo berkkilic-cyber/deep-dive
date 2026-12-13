@@ -1,5 +1,6 @@
 -- The DIVE SHOP: four tabs (trainers, air tanks, flippers, harpoons). Each shows what you
--- have and the next one to buy. Opens from the SHOP button or the stall in the hub.
+-- have and the next one to buy, for in-game cash. Opens at the DIVE SHOP stall in the hub.
+-- (The SHOP button on the screen is the Robux shop: see Store.luau.)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,7 +14,7 @@ local Shop = {}
 
 local ATTRIBUTE = { trainer = "Trainer", tank = "Tank", flippers = "Flippers", harpoon = "Harpoon" }
 
-function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
+function Shop.init(player: Player, hud, remotes: Folder)
 	local buyGear = remotes:WaitForChild("BuyGear") :: RemoteFunction
 	local panel = UiKit.panel(hud.screen, "DIVE SHOP", Vector2.new(560, 470))
 	local tabs = UiKit.new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
@@ -71,19 +72,6 @@ function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
 	end
 
 	panel.opened:Connect(render)
-	-- the SHOP button walks you over to the stall in the hub, then opens the shop there
-	local travel = remotes:WaitForChild("Travel") :: RemoteFunction
-	button.Activated:Connect(function()
-		if panel.frame and panel.frame.Visible then
-			panel.toggle()
-			return
-		end
-		local ok, message = travel:InvokeServer("Shop")
-		if not ok and message and message ~= "" then
-			hud.toast(message, Color3.fromRGB(255, 120, 120))
-		end
-		panel.show()
-	end)
 	for _, name in { "Cash", "Trainer", "Tank", "Flippers", "Harpoon" } do
 		player:GetAttributeChangedSignal(name):Connect(function()
 			if panel.frame.Visible and name ~= "Cash" then
@@ -98,24 +86,6 @@ function Shop.init(player: Player, hud, remotes: Folder, button: TextButton)
 			panel.show()
 		end
 	end)
-
-	-- a little "!" on the SHOP button when you can afford something new
-	local badge = UiKit.label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(28, 28), Text = "!", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(230, 50, 50), Visible = false, ZIndex = 5, Parent = button })
-	UiKit.corner(8).Parent = badge
-	local function refreshBadge()
-		local cash = player:GetAttribute("Cash") or 0
-		local can = false
-		for _, kind in Gear.Kinds do
-			local level = player:GetAttribute(ATTRIBUTE[kind.key]) or 1
-			local item = kind.list[level + 1]
-			if item and cash >= item.price then
-				can = true
-			end
-		end
-		badge.Visible = can
-	end
-	player:GetAttributeChangedSignal("Cash"):Connect(refreshBadge)
-	refreshBadge()
 
 	return panel
 end

@@ -22,13 +22,13 @@ type Station = { index: number, position: Vector3, mult: number, rebirths: numbe
 
 local remotes
 local stations: { Station } = {}
-local warnedFull: { [Player]: boolean } = {}
+local warnedFull: { [Player]: number } = {}
 local lockedNotice: { [Player]: { [number]: number } } = {}
 local bubbles: { [Player]: { [string]: { mult: number, expires: number } } } = {}
 local nextBubble: { [Player]: number } = {}
 local rng = Random.new()
 
-local PAD_HALF = 5 -- the glowing pad is 9 studs wide; a bit of slack around it
+local PAD_HALF = 6.5 -- the station is 12 studs wide; a bit of slack around it
 
 function TrainingService.isOpen(data, station: Station): boolean
 	if station.pass then
@@ -46,7 +46,7 @@ function TrainingService.stationAt(player: Player): Station?
 	end
 	for _, station in stations do
 		local offset = root.Position - station.position
-		if math.abs(offset.X) <= PAD_HALF and math.abs(offset.Z) <= PAD_HALF and offset.Y > -2 and offset.Y < 8 then
+		if math.abs(offset.X) <= PAD_HALF and math.abs(offset.Z) <= PAD_HALF and offset.Y > -4 and offset.Y < 12 then
 			return station
 		end
 	end
@@ -67,8 +67,8 @@ end
 local function give(player: Player, data, amount: number)
 	local added = PlayerState.addLungs(data, amount)
 	if added <= 0 then
-		if not warnedFull[player] then
-			warnedFull[player] = true
+		if (warnedFull[player] or 0) < os.clock() then
+			warnedFull[player] = os.clock() + 6 -- remind every few seconds, it's easy to miss
 			local text = if data.rebirths >= Config.MAX_REBIRTHS then "Max Lungs!" else "Lungs are full! REBIRTH to go further."
 			remotes.Notify:FireClient(player, text, Color3.fromRGB(255, 120, 220))
 		end
@@ -79,7 +79,7 @@ local function give(player: Player, data, amount: number)
 end
 
 local function perTrain(data, mult: number): number
-	return Formulas.lungsPerTap(data.trainer, data.rebirths, mult)
+	return Formulas.lungsPerTap(data.trainer, data.rebirths, mult, if PlayerState.hasPass(data, "DoubleLungs") then 2 else 1)
 end
 
 -- Stepped on a station you haven't opened: say what opens it (or offer the pass).
@@ -121,17 +121,21 @@ local function pickBubble(): number
 	return Config.BUBBLES[1].mult
 end
 
--- One step of training for everyone (runs STATION_TRAINS_PER_SECOND times a second).
-local function step(now: number)
-	for _, player in Players:GetPlayers() do
+-- One step of training for one player (runs STATION_TRAINS_PER_SECOND times a second).
+local function stepPlayer(player: Player, now: number)
+	do
 		local data = DataService.get(player)
 		if not data then
-			continue
+			return
 		end
 		local station = if player:GetAttribute("Diving") then nil else TrainingService.stationAt(player)
 		local open = station ~= nil and TrainingService.isOpen(data, station)
 		if station and open then
+			if (player:GetAttribute("Station") or 0) ~= station.mult then
+				remotes.Notify:FireClient(player, ("TRAINING x%d! Stay on the station."):format(station.mult), Color3.fromRGB(140, 255, 180))
+			end
 			player:SetAttribute("Station", station.mult)
+			player:SetAttribute("StationLocked", 0)
 			player:SetAttribute("StationRate", perTrain(data, station.mult) * Config.STATION_TRAINS_PER_SECOND)
 			give(player, data, perTrain(data, station.mult))
 			-- bonus bubbles
@@ -147,6 +151,7 @@ local function step(now: number)
 			end
 		else
 			player:SetAttribute("Station", 0)
+			player:SetAttribute("StationLocked", if station then station.index else 0)
 			nextBubble[player] = nil
 			if station and not open then
 				lockedStation(player, station)
@@ -163,6 +168,15 @@ local function step(now: number)
 					list[id] = nil
 				end
 			end
+		end
+	end
+end
+
+local function step(now: number)
+	for _, player in Players:GetPlayers() do
+		local ok, err = pcall(stepPlayer, player, now)
+		if not ok then
+			warn("[Training] " .. player.Name .. ": " .. tostring(err))
 		end
 	end
 end

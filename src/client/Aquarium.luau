@@ -203,6 +203,74 @@ function Aquarium.init(player: Player, hud, remotes: Folder, aquariumButton: Tex
 		end
 	end)
 
+	------------------------------------------------------------------------
+	-- Carrying your catch home: a note on screen, a marker over YOUR tank, and a
+	-- little party when the creatures jump in.
+	------------------------------------------------------------------------
+	local carryLabel = UiKit.label({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -84),
+		Size = UDim2.fromOffset(520, 40),
+		TextColor3 = Color3.fromRGB(255, 240, 140),
+		Visible = false,
+		Parent = hud.screen,
+	})
+	local marker = Instance.new("BillboardGui")
+	marker.Name = "MyAquariumMarker"
+	marker.Size = UDim2.fromOffset(300, 60)
+	marker.StudsOffset = Vector3.new(0, 15, 0)
+	marker.MaxDistance = 700
+	marker.AlwaysOnTop = true
+	marker.LightInfluence = 0
+	marker.Enabled = false
+	local markerLabel = UiKit.label({ Size = UDim2.fromScale(1, 1), Text = "⬇ YOUR AQUARIUM ⬇", TextColor3 = Color3.fromRGB(255, 240, 140), Parent = marker })
+	marker.Parent = hud.screen
+	local function refreshCarry()
+		local carrying = player:GetAttribute("Carrying") or 0
+		local limit = player:GetAttribute("CarryLimit") or Config.CARRY_LIMIT
+		local diving = player:GetAttribute("Diving") == true
+		carryLabel.Visible = carrying > 0 and not diving
+		carryLabel.Text = ("🐠 %d/%d in your net. Carry them to YOUR AQUARIUM!"):format(carrying, limit)
+		markerLabel.Text = if carrying > 0 then "⬇ BRING YOUR CATCH HERE ⬇" else "⬇ YOUR AQUARIUM ⬇"
+		markerLabel.TextColor3 = if carrying > 0 then Color3.fromRGB(120, 255, 160) else Color3.fromRGB(255, 240, 140)
+	end
+	for _, name in { "Carrying", "CarryLimit", "Diving" } do
+		player:GetAttributeChangedSignal(name):Connect(refreshCarry)
+	end
+	refreshCarry()
+	task.spawn(function()
+		while true do
+			-- keep the marker on your own tank (it can change when you rejoin)
+			local world = workspace:FindFirstChild("World")
+			local plots = world and world:FindFirstChild("Plots", true)
+			local mine: BasePart? = nil
+			if plots then
+				for _, plot in plots:GetChildren() do
+					if plot:GetAttribute("OwnerUserId") == player.UserId then
+						mine = plot:FindFirstChild("SignPost") :: BasePart?
+					end
+				end
+			end
+			marker.Adornee = mine
+			marker.Enabled = mine ~= nil
+			task.wait(2)
+		end
+	end)
+	local deposited = remotes:WaitForChild("Deposited") :: RemoteEvent
+	deposited.OnClientEvent:Connect(function(info)
+		Juice.bigText(("%d CREATURE%s IN YOUR AQUARIUM!"):format(info.count, if info.count == 1 then "" else "S"), Color3.fromRGB(120, 220, 255), { y = 0.3, hold = 1.3, width = 720 })
+		Juice.confetti(25 + info.count * 6)
+		Juice.play("Ping", 0.8, 1.2)
+		if info.income > 0 then
+			hud.toast("+" .. Format.cash(info.income) .. " every second!", Color3.fromRGB(120, 255, 120))
+		end
+		if info.sold > 0 then
+			task.delay(1.6, function()
+				hud.toast(("Aquarium full: sold %d weaker creature%s. Upgrade your aquarium for more room!"):format(info.sold, if info.sold == 1 then "" else "s"), Color3.fromRGB(255, 200, 120))
+			end)
+		end
+	end)
+
 	return { panel = panel, book = book }
 end
 

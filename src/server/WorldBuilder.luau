@@ -40,9 +40,16 @@ local function trainingArea(parent: Instance, result)
 		Build.part({ Name = "Beam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(90, 2.5, 2.5), CFrame = CFrame.new(side * (#Config.STATIONS / 2 * spacing + 4), HUB_TOP + 45, z + 6) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(90, 220, 255), Material = Enum.Material.Neon, Transparency = 0.45, CanCollide = false, CastShadow = false, Parent = area })
 	end
 	-- a bright path from the spawn to the stations
-	for i = 0, 5 do
-		Build.part({ Name = "Path", Size = Vector3.new(8, 0.2, 4), CFrame = CFrame.new(0, HUB_TOP + 0.1, 46 + i * 5), Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 0.3, CanCollide = false, Parent = area })
+	-- (it leads to the FREE x1 station at the left end of the row, not to the locked ones)
+	local firstX = (1 - (#Config.STATIONS + 1) / 2) * spacing
+	local from, to = Vector3.new(0, HUB_TOP + 0.1, 48), Vector3.new(firstX, HUB_TOP + 0.1, z - 8)
+	local steps = 12
+	for i = 0, steps do
+		local p = from:Lerp(to, i / steps)
+		Build.part({ Name = "Path", Size = Vector3.new(6, 0.2, 3.4), CFrame = CFrame.lookAt(p, p + (to - from)) * CFrame.Angles(0, math.pi / 2, 0), Color = Color3.fromRGB(255, 230, 90), Material = Enum.Material.Neon, Transparency = 0.3, CanCollide = false, Parent = area })
 	end
+	local startHere = Build.part({ Name = "StartHere", Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(firstX, HUB_TOP + 17, z), Transparency = 1, CanCollide = false, Parent = area })
+	Build.label(startHere, "⬇ START HERE ⬇", { offsetY = 0, size = UDim2.fromOffset(260, 60), color = Color3.fromRGB(140, 255, 180), maxDistance = 250 })
 	local tiers = {
 		Color3.fromRGB(90, 200, 255), Color3.fromRGB(90, 230, 140), Color3.fromRGB(255, 220, 80), Color3.fromRGB(255, 150, 60),
 		Color3.fromRGB(255, 90, 120), Color3.fromRGB(200, 100, 255), Color3.fromRGB(120, 90, 255), Color3.fromRGB(255, 215, 0),
@@ -156,7 +163,7 @@ local function buildHub(root: Folder, result)
 	local spacing = 30
 	for i = 1, count do
 		local x = (i - (count + 1) / 2) * spacing
-		local base = CFrame.new(x, HUB_TOP, -95)
+		local base = CFrame.new(x, HUB_TOP, -78)
 		local model = Instance.new("Model")
 		model.Name = "Plot" .. i
 		local floor = Build.part({ Name = "Base", Size = Vector3.new(28, 1, 26), CFrame = base * CFrame.new(0, 0.5, 0), Color = Color3.fromRGB(70, 90, 120), Material = Enum.Material.WoodPlanks, Parent = model })
@@ -237,7 +244,7 @@ local function buildHub(root: Folder, result)
 	-- portals to every world along the east edge
 	local portals = folder("Portals", hub)
 	for i, world in Worlds.list do
-		local z = -70 + (i - 1) * 24
+		local z = -44 + (i - 1) * 24
 		local cf = CFrame.new(size / 2 - 14, HUB_TOP, z) * CFrame.Angles(0, math.pi / 2, 0)
 		local need = if world.rebirths == 0 and world.lungs == 0
 			then "START HERE!"
