@@ -1,0 +1,9 @@
+# Studio files (the code lives in src/, build the place with Rojo)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm
+*.rbxmx
+sourcemap.json
+.DS_Store
