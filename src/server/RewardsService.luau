@@ -101,8 +101,7 @@ local function claimOffline(player: Player)
 		return false, "Nothing to collect."
 	end
 	pendingOffline[player] = nil
-	data.cash += amount
-	PlayerState.sync(player)
+	-- (the cash was already added when you joined, so it's never lost if you leave first)
 	return true, "Collected " .. Format.cash(amount) .. "!"
 end
 
@@ -147,6 +146,8 @@ function RewardsService.onJoin(player: Player, data)
 		local away = math.min(os.time() - data.lastSeen, Config.OFFLINE_MAX_HOURS * 3600)
 		local amount = math.floor(away * PlayerState.incomePerSecond(data) * Config.OFFLINE_RATE)
 		if away >= 60 and amount > 0 then
+			data.cash += amount
+			PlayerState.sync(player)
 			pendingOffline[player] = amount
 			remotes.OfflineEarnings:FireClient(player, { amount = amount, seconds = away })
 		end

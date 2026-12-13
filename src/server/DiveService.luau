@@ -481,7 +481,7 @@ local function onGrab(player: Player, lootId)
 		size = roll.size,
 		mutation = roll.mutation,
 		oneIn = roll.oneIn,
-		income = entry.income * PlayerState.cashMult(data),
+		income = PlayerState.creatureIncome(data, entry),
 		isNew = isNew,
 		bagCash = dive.bag.cash,
 		bagCreatures = #dive.bag.creatures,

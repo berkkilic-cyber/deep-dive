@@ -17,17 +17,52 @@ local Aquarium = {}
 
 function Aquarium.init(player: Player, hud, remotes: Folder, aquariumButton: TextButton, bookButton: TextButton)
 	local action = remotes:WaitForChild("AquariumAction") :: RemoteFunction
-	local snapshot = { creatures = {}, slots = Config.AQUARIUM_SLOTS, discovered = {}, mutations = {}, pages = {} }
+	local snapshot = { creatures = {}, slots = Config.AQUARIUM_SLOTS, discovered = {}, mutations = {}, pages = {}, level = 1 }
 
 	------------------------------------------------------------------------
 	-- MY AQUARIUM
 	------------------------------------------------------------------------
 	local panel = UiKit.panel(hud.screen, "MY AQUARIUM", Vector2.new(540, 480), Color3.fromRGB(90, 220, 255))
 	local header = UiKit.label({ Size = UDim2.new(1, 0, 0, 28), TextColor3 = Color3.fromRGB(190, 230, 255), ZIndex = 32, Parent = panel.body })
-	local holder = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
+	-- upgrade bar: your tank now, the next one and its price
+	local upgradeBar = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 64), BackgroundColor3 = Color3.fromRGB(25, 45, 75), ZIndex = 31, Parent = panel.body }, { UiKit.corner(12), UiKit.stroke(2, Color3.fromRGB(90, 220, 255)) })
+	local tierLabel = UiKit.label({ Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -200, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 230, 120), ZIndex = 32, Parent = upgradeBar })
+	local nextLabel = UiKit.label({ Position = UDim2.fromOffset(10, 34), Size = UDim2.new(1, -200, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(190, 230, 255), ZIndex = 32, Parent = upgradeBar })
+	local upgradeButton = UiKit.button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(180, 50), Text = "UPGRADE", BackgroundColor3 = Color3.fromRGB(60, 180, 75), ZIndex = 32, Parent = upgradeBar })
+	upgradeButton.Activated:Connect(function()
+		local ok, message = action:InvokeServer("upgrade")
+		hud.toast(message, if ok then Color3.fromRGB(255, 230, 120) else Color3.fromRGB(255, 150, 120))
+		if ok then
+			Juice.confetti(50)
+			Juice.flash(Color3.fromRGB(120, 220, 255), 0.3)
+			Juice.play("Ping", 0.8, 1.1)
+		end
+	end)
+	local function renderUpgrade()
+		local tier = Config.AQUARIUM_TIERS[snapshot.level] or Config.AQUARIUM_TIERS[1]
+		local nextTier = Config.AQUARIUM_TIERS[snapshot.level + 1]
+		tierLabel.Text = ("%s  (x%s income)"):format(tier.name:upper(), tostring(tier.income))
+		if nextTier then
+			nextLabel.Text = ("Next: %s, +%d slots, x%s income"):format(nextTier.name, nextTier.slots - tier.slots, tostring(nextTier.income))
+			upgradeButton.Text = Format.cash(nextTier.cost)
+			local afford = (player:GetAttribute("Cash") or 0) >= nextTier.cost
+			upgradeButton.BackgroundColor3 = if afford then Color3.fromRGB(60, 180, 75) else Color3.fromRGB(110, 110, 130)
+			upgradeButton.Visible = true
+		else
+			nextLabel.Text = "The best aquarium in the ocean!"
+			upgradeButton.Visible = false
+		end
+	end
+	player:GetAttributeChangedSignal("Cash"):Connect(function()
+		if panel.frame.Visible then
+			renderUpgrade()
+		end
+	end)
+	local holder = UiKit.new("Frame", { Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 1, -104), BackgroundTransparency = 1, ZIndex = 31, Parent = panel.body })
 	local list = UiKit.scroll(holder)
 
 	local function renderAquarium()
+		renderUpgrade()
 		UiKit.clear(list)
 		header.Text = ("%d / %d slots   |   %s/s"):format(#snapshot.creatures, snapshot.slots, Format.cash(player:GetAttribute("CashPerSecond") or 0))
 		if #snapshot.creatures == 0 then
@@ -132,6 +167,41 @@ function Aquarium.init(player: Player, hud, remotes: Folder, aquariumButton: Tex
 	book.opened:Connect(renderBook)
 	aquariumButton.Activated:Connect(panel.toggle)
 	bookButton.Activated:Connect(book.toggle)
+
+	-- "+$12" floats up over your tank every second, so you can see it earning
+	task.spawn(function()
+		local TweenService = game:GetService("TweenService")
+		while true do
+			task.wait(1)
+			local cps = player:GetAttribute("CashPerSecond") or 0
+			local world = workspace:FindFirstChild("World")
+			local plots = world and world:FindFirstChild("Plots", true)
+			local camera = workspace.CurrentCamera
+			if cps > 0 and plots and camera then
+				for _, plot in plots:GetChildren() do
+					if plot:GetAttribute("OwnerUserId") == player.UserId then
+						local post = plot:FindFirstChild("SignPost") :: BasePart?
+						if post and (post.Position - camera.CFrame.Position).Magnitude < 160 then
+							local gui = Instance.new("BillboardGui")
+							gui.Size = UDim2.fromOffset(160, 50)
+							gui.StudsOffset = Vector3.new(math.random(-30, 30) / 10, -4, 0)
+							gui.LightInfluence = 0
+							gui.Adornee = post
+							local label = UiKit.label({ Size = UDim2.fromScale(1, 1), Text = "+" .. Format.cash(cps), TextColor3 = Color3.fromRGB(120, 255, 120), Parent = gui })
+							gui.Parent = hud.screen
+							local rise = TweenService:Create(gui, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = gui.StudsOffset + Vector3.new(0, 4, 0) })
+							TweenService:Create(label, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+							rise.Completed:Once(function()
+								gui:Destroy()
+							end)
+							rise:Play()
+						end
+						break
+					end
+				end
+			end
+		end
+	end)
 
 	return { panel = panel, book = book }
 end

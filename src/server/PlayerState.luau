@@ -73,12 +73,25 @@ function PlayerState.baseIncome(data): number
 	return total
 end
 
+-- Your aquarium upgrade tier (Config.AQUARIUM_TIERS).
+function PlayerState.aquariumTier(data)
+	local level = math.clamp(data.aquariumLevel or 1, 1, #Config.AQUARIUM_TIERS)
+	return Config.AQUARIUM_TIERS[level], level
+end
+
+-- What one creature earns per second with every bonus (cash passes, boosts, book pages, tank).
+function PlayerState.creatureIncome(data, entry): number
+	return entry.income * PlayerState.cashMult(data) * PlayerState.aquariumTier(data).income
+end
+
 function PlayerState.incomePerSecond(data): number
-	return PlayerState.baseIncome(data) * PlayerState.cashMult(data)
+	return PlayerState.baseIncome(data) * PlayerState.cashMult(data) * PlayerState.aquariumTier(data).income
 end
 
 function PlayerState.aquariumSlots(data): number
-	return Config.AQUARIUM_SLOTS + (if PlayerState.hasPass(data, "BiggerAquarium") then Config.BIGGER_AQUARIUM_SLOTS else 0)
+	return Config.AQUARIUM_SLOTS
+		+ PlayerState.aquariumTier(data).slots
+		+ (if PlayerState.hasPass(data, "BiggerAquarium") then Config.BIGGER_AQUARIUM_SLOTS else 0)
 end
 
 function PlayerState.createLeaderstats(player: Player)
@@ -123,6 +136,7 @@ function PlayerState.sync(player: Player)
 	player:SetAttribute("CashMult", PlayerState.cashMult(data))
 	player:SetAttribute("Lungs", data.lungs)
 	player:SetAttribute("CashPerSecond", PlayerState.incomePerSecond(data))
+	player:SetAttribute("AquariumLevel", select(2, PlayerState.aquariumTier(data)))
 	player:SetAttribute("Cash", data.cash)
 
 	local stats = player:FindFirstChild("leaderstats")

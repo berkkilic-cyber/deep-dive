@@ -27,7 +27,10 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
    out or you black out and drop half this dive's loot. (With the Air Refill product set up,
    you get a few seconds to buy more air and keep everything.)
 5. **Aquarium and cash**: treasure becomes cash the moment you surface. Creatures swim in
-   your glass tank in the hub and earn cash every second. Everyone's tank stands side by side.
+   your glass tank in the hub and earn cash every second ("+$" pops over it). Everyone's tank
+   stands side by side. **Upgrade your aquarium** with cash in the AQUARIUM panel: 7 tiers
+   (Glass, Big, Coral, Reef, Ocean, Royal, Atlantis) give more slots, up to x7 income, and
+   a fancier tank (plants, coral, bubbles, glowing trim, gold, rainbow). Kept when you rebirth.
 6. **Upgrade**: the **SHOP** sells trainers (more Lungs per tap), air tanks (more air),
    flippers (swim faster) and harpoons (fewer taps, longer reach, more luck).
 7. **Rebirth**: when your Lungs hit your limit, **REBIRTH**. You lose Lungs, cash and gear,
@@ -127,7 +130,9 @@ what you saw (a screenshot of the **Output** window helps, View > Output).
    "heading up!" and float to the top with your loot, without blacking out.
 9. **Aquarium**: go back to the hub (BACK TO HUB portal or WORLDS > Hub). Your creatures
    swim in your tank with your name and $/s over it. Cash goes up every second.
-   Open AQUARIUM to see them and try SELL.
+   "+$..." floats up over your tank every second. Open AQUARIUM to see them and try SELL.
+   Once you have $2,500, press UPGRADE: the tank becomes a Big Tank with blue trim and
+   seaweed, the slots go up by 3 and every creature earns x1.25.
 10. **Shop**: tap SHOP: you're taken to the shop stall and the shop opens (walking up to the
     stall and pressing E opens it too). Buy the Snorkel in AIR TANKS. A yellow tank appears on your back
     and your next dive lasts longer.
@@ -216,8 +221,9 @@ src/client/             StarterPlayerScripts.Client
   Mythic 0.05% x250. Size: Tiny 15% x0.5, Normal 70%, Big 12% x2, Giant 3% x5.
   Mutation 2%: Golden x3, Glowing x5, Rainbow x10, Shadow x25. Luck multiplies the chance of
   everything better than Common / Normal / no mutation.
-- Aquarium: 12 slots (+6 with the pass). When full, the weakest creature is sold for
-  60 seconds of its income.
+- Aquarium: 12 slots (+6 with the pass, + up to 28 from upgrades). When full, the weakest
+  creature is sold for 60 seconds of its income. Upgrade tiers and prices: `Config.AQUARIUM_TIERS`.
+- Offline earnings are added to your cash the moment you join (the pop-up just shows them).
 - To wipe everyone's progress while testing, change `Config.DATASTORE_NAME`.
 
 Ideas for later updates: Ice Sea or Alien Ocean worlds, trading, pets that follow you.

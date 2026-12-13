@@ -64,6 +64,17 @@ Config.MIN_DEPTH_SHARE = 0.25
 ----------------------------------------------------------------------------
 Config.AQUARIUM_SLOTS = 12 -- creatures earning cash at once
 Config.BIGGER_AQUARIUM_SLOTS = 6 -- extra slots from the Bigger Aquarium pass
+-- Aquarium upgrades, bought with cash in the AQUARIUM panel. Kept when you rebirth.
+-- slots = extra slots on top of AQUARIUM_SLOTS, income = multiplies what your creatures earn.
+Config.AQUARIUM_TIERS = {
+	{ name = "Glass Tank", slots = 0, income = 1, cost = 0, frame = Color3.fromRGB(40, 40, 50) },
+	{ name = "Big Tank", slots = 3, income = 1.25, cost = 2500, frame = Color3.fromRGB(70, 120, 200) },
+	{ name = "Coral Tank", slots = 6, income = 1.5, cost = 60000, frame = Color3.fromRGB(255, 120, 140) },
+	{ name = "Reef Tank", slots = 10, income = 2, cost = 1500000, frame = Color3.fromRGB(60, 200, 160) },
+	{ name = "Ocean Tank", slots = 15, income = 3, cost = 50000000, frame = Color3.fromRGB(40, 90, 220) },
+	{ name = "Royal Tank", slots = 20, income = 4.5, cost = 2000000000, frame = Color3.fromRGB(255, 200, 40) },
+	{ name = "Atlantis Tank", slots = 28, income = 7, cost = 100000000000, frame = Color3.fromRGB(200, 120, 255) },
+}
 -- When the aquarium is full, the weakest creature is sold for this many seconds of its income.
 Config.SELL_SECONDS = 60
 Config.PAGE_BONUS = 0.1 -- +10% cash forever for every finished collection book page

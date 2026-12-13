@@ -13,6 +13,7 @@ local Rolls = require(ReplicatedStorage.Shared.Rolls)
 local Format = require(ReplicatedStorage.Shared.Format)
 local ModelLib = require(ReplicatedStorage.Shared.ModelLib)
 local DataService = require(script.Parent.DataService)
+local Build = require(script.Parent.Build)
 local PlayerState = require(script.Parent.PlayerState)
 
 local AquariumService = {}
@@ -30,7 +31,7 @@ local function sortAquarium(data)
 end
 
 local function sellValue(data, entry): number
-	return math.floor(entry.income * Config.SELL_SECONDS * PlayerState.cashMult(data))
+	return math.floor(PlayerState.creatureIncome(data, entry) * Config.SELL_SECONDS)
 end
 
 ----------------------------------------------------------------------------
@@ -100,6 +101,7 @@ local function makeOwnerBoard(plot, player: Player)
 	gui.Parent = plot.signPost
 	plot.ownerBoard = gui
 	plot.ownerIncome = income
+	plot.ownerName = name
 	task.spawn(function()
 		local ok, image = pcall(function()
 			return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
@@ -110,10 +112,100 @@ local function makeOwnerBoard(plot, player: Player)
 	end)
 end
 
+-- The tank's look for its upgrade tier: frame color, plants, coral, bubbles, lights, gold.
+local function dressTank(plot, level: number)
+	local tier = Config.AQUARIUM_TIERS[level] or Config.AQUARIUM_TIERS[1]
+	plot.decor:ClearAllChildren()
+	for _, name in { "Stand", "Lid" } do
+		local part = plot.model:FindFirstChild(name) :: BasePart?
+		if part then
+			part.Color = tier.frame
+			part.Material = if level >= 6 then Enum.Material.Metal else Enum.Material.SmoothPlastic
+			part.Reflectance = if level >= 6 then 0.25 else 0
+		end
+	end
+	local center: CFrame = plot.tankCenter
+	local size: Vector3 = plot.tankSize + Vector3.new(3, 3, 3)
+	local floorY = -size.Y / 2 + 1
+	local rng = Random.new(plot.index or 1)
+	local function at(x: number, y: number, z: number): CFrame
+		return center * CFrame.new(x, y, z)
+	end
+	local function piece(props)
+		props.Anchored = true
+		props.CanCollide = false
+		props.CanQuery = false
+		props.Parent = plot.decor
+		return Build.part(props)
+	end
+	if level >= 2 then -- swaying seaweed
+		for i = 1, 4 do
+			local x, z = (i - 2.5) * size.X * 0.22, rng:NextNumber(-size.Z * 0.3, size.Z * 0.3)
+			for j = 0, 3 do
+				piece({ Shape = Enum.PartType.Ball, Size = Vector3.one * (1.1 - j * 0.15), CFrame = at(x + math.sin(j) * 0.3, floorY + 0.5 + j * 0.9, z), Color = Color3.fromRGB(60, 190, 90) })
+			end
+		end
+	end
+	if level >= 3 then -- coral and bubbles
+		for i = 1, 3 do
+			local x, z = rng:NextNumber(-size.X * 0.4, size.X * 0.4), rng:NextNumber(-size.Z * 0.3, size.Z * 0.3)
+			for j = 1, 4 do
+				piece({ Shape = Enum.PartType.Ball, Size = Vector3.one * rng:NextNumber(0.7, 1.3), CFrame = at(x + rng:NextNumber(-0.8, 0.8), floorY + rng:NextNumber(0.2, 1.4), z + rng:NextNumber(-0.8, 0.8)), Color = Color3.fromRGB(255, 110 + j * 20, 150) })
+			end
+		end
+		local vent = piece({ Size = Vector3.new(1, 0.4, 1), CFrame = at(0, floorY, 0), Color = Color3.fromRGB(90, 90, 100) })
+		local bubbles = Instance.new("ParticleEmitter")
+		bubbles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		bubbles.Color = ColorSequence.new(Color3.fromRGB(200, 240, 255))
+		bubbles.Size = NumberSequence.new(0.4, 0.2)
+		bubbles.Transparency = NumberSequence.new(0.2, 1)
+		bubbles.Lifetime = NumberRange.new(2, 3)
+		bubbles.Rate = 6
+		bubbles.Speed = NumberRange.new(3, 5)
+		bubbles.SpreadAngle = Vector2.new(10, 10)
+		bubbles.EmissionDirection = Enum.NormalId.Top
+		bubbles.Parent = vent
+	end
+	if level >= 4 then -- glowing trim around the stand
+		for _, side in { -1, 1 } do
+			piece({ Size = Vector3.new(size.X + 1.4, 0.3, 0.3), CFrame = at(0, -size.Y / 2 - 0.3, side * (size.Z / 2 + 0.6)), Color = tier.frame, Material = Enum.Material.Neon })
+		end
+		local light = Instance.new("PointLight")
+		light.Color = tier.frame
+		light.Range = 24
+		light.Brightness = 2
+		light.Parent = plot.decor:GetChildren()[#plot.decor:GetChildren()]
+	end
+	if level >= 5 then -- a treasure chest and gold coins on the sand
+		piece({ Size = Vector3.new(2.4, 1.4, 1.6), CFrame = at(size.X * 0.32, floorY + 0.5, -size.Z * 0.2), Color = Color3.fromRGB(140, 90, 40), Material = Enum.Material.Wood })
+		for i = 1, 8 do
+			piece({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 0.8, 0.8), CFrame = at(size.X * 0.32 + rng:NextNumber(-1.8, 1.8), floorY + 0.1, -size.Z * 0.2 + rng:NextNumber(-1.4, 1.4)) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(255, 210, 60), Material = Enum.Material.Metal })
+		end
+	end
+	if level >= 7 then -- rainbow glow
+		local rainbow = Instance.new("Model")
+		rainbow.Name = "RainbowTrim"
+		for _, side in { -1, 1 } do
+			Build.part({ Size = Vector3.new(0.3, size.Y + 1, 0.3), CFrame = at(side * (size.X / 2 + 0.6), 0, -size.Z / 2 - 0.6), Material = Enum.Material.Neon, Anchored = true, CanCollide = false, Parent = rainbow })
+			Build.part({ Size = Vector3.new(0.3, size.Y + 1, 0.3), CFrame = at(side * (size.X / 2 + 0.6), 0, size.Z / 2 + 0.6), Material = Enum.Material.Neon, Anchored = true, CanCollide = false, Parent = rainbow })
+		end
+		rainbow.Parent = plot.decor
+		CollectionService:AddTag(rainbow, "Rainbow")
+	end
+	if plot.ownerName and plot.owner then
+		plot.ownerName.Text = ("%s's %s"):format(plot.owner.DisplayName, tier.name)
+	end
+end
+
 local function render(player: Player, data)
 	local plot = byPlayer[player]
 	if not plot then
 		return
+	end
+	local _, level = PlayerState.aquariumTier(data)
+	if plot.level ~= level then
+		plot.level = level
+		dressTank(plot, level)
 	end
 	plot.fish:ClearAllChildren()
 	for index, entry in data.aquarium do
@@ -149,6 +241,11 @@ function AquariumService.release(player: Player)
 	plot.owner = nil
 	plot.model:SetAttribute("OwnerUserId", 0)
 	plot.fish:ClearAllChildren()
+	plot.level = nil
+	plot.ownerName = nil
+	if plot.decor then
+		dressTank(plot, 1)
+	end
 	if plot.ownerBoard then
 		plot.ownerBoard:Destroy()
 		plot.ownerBoard = nil
@@ -192,7 +289,6 @@ function AquariumService.refresh(player: Player)
 	end
 	render(player, data)
 	PlayerState.sync(player)
-	local cashMult = PlayerState.cashMult(data)
 	local creatures = {}
 	for i, entry in data.aquarium do
 		creatures[i] = {
@@ -200,7 +296,7 @@ function AquariumService.refresh(player: Player)
 			rarity = entry.rarity,
 			size = entry.size,
 			mutation = entry.mutation,
-			income = entry.income * cashMult,
+			income = PlayerState.creatureIncome(data, entry),
 			sell = sellValue(data, entry),
 		}
 	end
@@ -210,6 +306,7 @@ function AquariumService.refresh(player: Player)
 		discovered = data.discovered,
 		mutations = data.mutations,
 		pages = data.pages,
+		level = select(2, PlayerState.aquariumTier(data)),
 	})
 end
 
@@ -217,6 +314,20 @@ local function onAction(player: Player, action, index)
 	local data = DataService.get(player)
 	if not data then
 		return false, "Still loading..."
+	end
+	if action == "upgrade" then
+		local _, level = PlayerState.aquariumTier(data)
+		local nextTier = Config.AQUARIUM_TIERS[level + 1]
+		if not nextTier then
+			return false, "Your aquarium is already the best!"
+		end
+		if data.cash < nextTier.cost then
+			return false, ("You need %s more!"):format(Format.cash(nextTier.cost - data.cash))
+		end
+		data.cash -= nextTier.cost
+		data.aquariumLevel = level + 1
+		AquariumService.refresh(player)
+		return true, ("%s! +%d slots, x%s income"):format(nextTier.name:upper(), nextTier.slots, tostring(nextTier.income))
 	end
 	if action == "sell" and typeof(index) == "number" then
 		local entry = data.aquarium[index]
@@ -240,6 +351,10 @@ function AquariumService.init(plotList, remoteTable)
 		fish.Name = "Fish"
 		fish.Parent = plot.model
 		plot.fish = fish
+		local decor = Instance.new("Folder")
+		decor.Name = "Decor"
+		decor.Parent = plot.model
+		plot.decor = decor
 	end
 	remotes.AquariumAction.OnServerInvoke = onAction
 
