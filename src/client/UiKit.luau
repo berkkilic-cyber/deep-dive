@@ -217,16 +217,6 @@ end
 -- A popup panel with a title and a close button. Only one panel is open at a time.
 -- Returns { frame, body, show(), hide(), toggle(), opened (event) }.
 local openPanel = nil
-
--- Roblox's own player list sits in the top right corner, right where a panel's red X is.
--- It is hidden while any panel is open, and on narrow screens (the HUD sets `playerListWanted`).
-UiKit.playerListWanted = true
-function UiKit.applyPlayerList()
-	pcall(function()
-		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, UiKit.playerListWanted and openPanel == nil)
-	end)
-end
-
 function UiKit.panel(screen: ScreenGui, title: string, size: Vector2, strokeColor: Color3?)
 	local theme = strokeColor or Color3.fromRGB(80, 200, 255)
 	local frame = UiKit.new("Frame", {
@@ -275,7 +265,6 @@ function UiKit.panel(screen: ScreenGui, title: string, size: Vector2, strokeColo
 			openPanel.hide()
 		end
 		openPanel = panel
-		UiKit.applyPlayerList()
 		token += 1
 		frame.Visible = true
 		refit()
@@ -287,7 +276,6 @@ function UiKit.panel(screen: ScreenGui, title: string, size: Vector2, strokeColo
 	function panel.hide()
 		if openPanel == panel then
 			openPanel = nil
-			UiKit.applyPlayerList()
 		end
 		if not frame.Visible then
 			return
