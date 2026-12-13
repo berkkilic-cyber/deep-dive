@@ -20,6 +20,7 @@ local Formulas = require(ReplicatedStorage.Shared.Formulas)
 local Rolls = require(ReplicatedStorage.Shared.Rolls)
 local Format = require(ReplicatedStorage.Shared.Format)
 local ModelLib = require(ReplicatedStorage.Shared.ModelLib)
+local Gear = require(ReplicatedStorage.Shared.Gear)
 local DataService = require(script.Parent.DataService)
 local PlayerState = require(script.Parent.PlayerState)
 local AquariumService = require(script.Parent.AquariumService)
@@ -110,7 +111,7 @@ end
 -- Most loot is put where this diver can actually get it: within the depth their Lungs
 -- allow, and a good share of it close to where they jumped in. The rest sits deeper and
 -- further away, as something to come back for.
-local function makeSpawns(world, place, harpoonLevel: number, depthLimit: number, origin: Vector3)
+local function makeSpawns(world, place, harpoonLevel: number, depthLimit: number, origin: Vector3, starters: number)
 	local rng = Random.new()
 	local spawns = {}
 	local forClient = {}
@@ -139,23 +140,46 @@ local function makeSpawns(world, place, harpoonLevel: number, depthLimit: number
 		end
 		return nil, 0
 	end
+	-- an easy creature right beside where you jumped in, on the way down
+	local function starterSpot(): (Vector3?, number)
+		for _ = 1, 6 do
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local away = rng:NextNumber(5, Config.STARTER_RANGE)
+			local x = math.clamp(origin.X + math.cos(angle) * away, place.center.X - place.half + margin, place.center.X + place.half - margin)
+			local z = math.clamp(origin.Z + math.sin(angle) * away, -place.half + margin, place.half - margin)
+			local bottom = floorY(x, z) or (Config.WATER_LEVEL - world.depth)
+			local top = Config.WATER_LEVEL - 6
+			local deepest = math.max(bottom + 2, Config.WATER_LEVEL - math.min(depthLimit - 1, 16))
+			if top > deepest then
+				local y = rng:NextNumber(deepest, top)
+				return Vector3.new(x, y, z), math.clamp((Config.WATER_LEVEL - y) / world.depth, 0, 1)
+			end
+		end
+		return nil, 0
+	end
 	local nextId = 0
-	local function add(kind: string)
-		local pos, share = spot()
+	local function add(kind: string, starter: boolean?)
+		local pos, share
+		if starter then
+			pos, share = starterSpot()
+		else
+			pos, share = spot()
+		end
 		if not pos then
 			return
 		end
 		nextId += 1
 		local id = tostring(nextId)
 		local list = if kind == "treasure" then world.treasures else world.creatures
-		local def = pickDef(list, share, rng)
+		-- starters are always one of the shallow, common kinds
+		local def = pickDef(list, if starter then 0 else share, rng)
 		local entry = {
 			id = id,
 			kind = kind,
 			def = def,
 			pos = pos,
 			share = share,
-			radius = if kind == "creature" then rng:NextNumber(4, 10) else 0,
+			radius = if starter then rng:NextNumber(3, 5) elseif kind == "creature" then rng:NextNumber(4, 10) else 0,
 			hits = 0,
 			needed = if kind == "creature" then Formulas.tapsNeeded(def, harpoonLevel) else 1,
 		}
@@ -172,8 +196,8 @@ local function makeSpawns(world, place, harpoonLevel: number, depthLimit: number
 	for _ = 1, Config.TREASURES_PER_DIVE do
 		add("treasure")
 	end
-	for _ = 1, Config.CREATURES_PER_DIVE do
-		add("creature")
+	for i = 1, Config.CREATURES_PER_DIVE do
+		add("creature", i <= starters)
 	end
 	return spawns, forClient
 end
@@ -185,7 +209,8 @@ local function startDive(player: Player, data, world)
 	local place = worldPlaces[world.id]
 	local maxAir = Formulas.airSeconds(data.tank)
 	local diver = root(player)
-	local spawns, forClient = makeSpawns(world, place, data.harpoon, Formulas.depthLimit(world, data.lungs), if diver then diver.Position else Vector3.new(place.center.X, 0, 0))
+	local starters = if (data.stats.dives or 0) < Config.FIRST_DIVES then Config.FIRST_DIVE_STARTERS else Config.STARTER_CREATURES
+	local spawns, forClient = makeSpawns(world, place, data.harpoon, Formulas.depthLimit(world, data.lungs), if diver then diver.Position else Vector3.new(place.center.X, 0, 0), starters)
 	local dive = {
 		id = HttpService:GenerateGUID(false),
 		world = world,
@@ -482,6 +507,10 @@ local function onGrab(player: Player, lootId)
 	end
 	-- one harpoon hit
 	spawn.hits += 1
+	if spawn.hits == 1 and spawn.needed >= Config.HARPOON_TIP_TAPS and not dive.harpoonTip and data.harpoon < #Gear.Harpoons then
+		dive.harpoonTip = true
+		remotes.Notify:FireClient(player, "Tough one! A better HARPOON from the DIVE SHOP catches it in fewer taps.", Color3.fromRGB(160, 230, 255))
+	end
 	if spawn.hits < spawn.needed then
 		remotes.GrabResult:FireClient(player, { id = lootId, kind = "creature", done = false, hits = spawn.hits, needed = spawn.needed })
 		return

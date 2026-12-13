@@ -22,7 +22,9 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
    back up by yourself before your air runs out. Tap **SURFACE** (or Q) to come up early, and
    **DIVE!** to go again while floating. The deeper you go the better the loot.
 3. **Grab loot**: tap glowing **treasure** to grab it (or swim into it). Tap **creatures** to
-   harpoon them: big ones need a few taps (a better harpoon needs fewer). Every creature rolls
+   harpoon them: big ones need a few taps (a better harpoon needs fewer, never more than 30).
+   A couple of easy fish always swim right beside your way down. Deep and rare creatures swim
+   faster, so they take a steadier aim. Every creature rolls
    **rarity**, **size** and maybe a **mutation**, and a card shows the odds ("1 in 2,500").
 4. **Get back up**: your **air** drains (faster when deep). Reach the surface before it runs
    out or you black out and drop half this dive's loot. (With the Air Refill product set up,

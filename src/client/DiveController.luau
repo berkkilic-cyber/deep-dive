@@ -272,6 +272,12 @@ function DiveController.init(hud, remotes: Folder)
 			model:PivotTo(CFrame.new(s.pos))
 			model:SetAttribute("LootKind", s.kind) -- the tutorial points at these
 			model.Parent = folder
+			-- shallow, common fish swim slowly; deep and rare ones are quicker to track
+			local def = if s.kind == "creature" then Worlds.creatures[s.def] else nil
+			local pace = 1
+			if def then
+				pace = (1 + def.minDepth * Config.CREATURE_SPEED_DEEP) * (if def.rare then 1 + Config.CREATURE_SPEED_RARE else 1)
+			end
 			loot[s.id] = {
 				id = s.id,
 				kind = s.kind,
@@ -279,9 +285,11 @@ function DiveController.init(hud, remotes: Folder)
 				pos = s.pos,
 				radius = s.radius,
 				needed = s.needed,
+				length = if def then def.length else 2,
 				phase = math.random() * math.pi * 2,
-				speed = 0.3 + math.random() * 0.5,
+				speed = (0.3 + math.random() * 0.5) * pace,
 				pending = false,
+				lastTap = 0,
 			}
 		end
 	end
@@ -343,8 +351,16 @@ function DiveController.init(hud, remotes: Folder)
 			return
 		end
 		if entry.kind == "creature" then
+			-- every quick tap counts (no waiting for the server between taps)
+			local now = os.clock()
+			if now - entry.lastTap < Config.TAP_GAP then
+				return
+			end
+			entry.lastTap = now
 			harpoonLine(pos)
 			Juice.play("Whoosh", 0.5, 1.4)
+			grab:FireServer(entry.id)
+			return
 		end
 		entry.pending = true
 		grab:FireServer(entry.id)
@@ -366,7 +382,13 @@ function DiveController.init(hud, remotes: Folder)
 			local view, onScreen = camera:WorldToScreenPoint(pos)
 			if onScreen then
 				local pixels = (Vector2.new(view.X, view.Y) - screenPos).Magnitude
-				if pixels <= TAP_PIXELS then
+				-- big creatures can be tapped anywhere on their body, not just the middle
+				local reach = TAP_PIXELS
+				if entry.kind == "creature" then
+					local tip = camera:WorldToScreenPoint(pos + camera.CFrame.RightVector * entry.length * 0.5)
+					reach += (Vector2.new(tip.X, tip.Y) - Vector2.new(view.X, view.Y)).Magnitude
+				end
+				if pixels <= reach then
 					local distance = if r then (pos - r.Position).Magnitude else 0
 					local score = pixels + distance * 0.5
 					if score < bestScore then

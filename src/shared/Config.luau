@@ -10,7 +10,7 @@ Config.Text = {
 
 -- Shown small in the bottom right corner of the screen, so you can tell which build you
 -- are playing. Bumped with every update.
-Config.VERSION = "v20"
+Config.VERSION = "v21"
 
 -- DataStore. Bump the name to wipe everyone's progress during testing.
 Config.DATASTORE_NAME = "DeepDive_v1"
@@ -62,6 +62,23 @@ Config.LOOT_NEAR_SHARE = 0.45
 Config.LOOT_NEAR_RANGE = 45
 Config.TREASURES_PER_DIVE = 28
 Config.CREATURES_PER_DIVE = 20
+-- Catching. Common fish should be a sure thing; deep and rare ones ask for skill and gear.
+-- Every dive puts this many easy creatures right beside where you jumped in, within reach
+-- of even the first harpoon (more on your first few dives, so the first catch is quick).
+Config.STARTER_CREATURES = 2
+Config.FIRST_DIVE_STARTERS = 4
+Config.FIRST_DIVES = 3 -- how many dives count as "first dives"
+Config.STARTER_RANGE = 16 -- studs sideways from where you jumped in
+-- A creature never needs more taps than this, however weak your harpoon.
+Config.MAX_TAPS = 30
+-- When a creature needs this many taps or more, you get a tip to buy a better harpoon.
+Config.HARPOON_TIP_TAPS = 8
+-- You can tap a creature this often (seconds between taps), so fast tapping all counts.
+Config.TAP_GAP = 0.12
+-- How fast creatures swim: deep kinds swim up to (1 + this) times faster than shallow ones,
+-- and rare ones (whales, crocodile...) another (1 + this) on top. Shallow fish stay slow.
+Config.CREATURE_SPEED_DEEP = 0.7
+Config.CREATURE_SPEED_RARE = 0.4
 -- Out of air: you black out and drop this share of the dive's loot.
 Config.BLACKOUT_LOSS = 0.5
 -- If the Air Refill product is set up, you get this many seconds to buy it before blacking out.
