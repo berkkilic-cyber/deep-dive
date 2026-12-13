@@ -146,7 +146,7 @@ function Hud.create(player: Player)
 		end
 		barFill.BackgroundColor3 = if limit > 0 and lungs >= limit then Color3.fromRGB(255, 120, 220) else LUNG_BLUE
 		local luck = player:GetAttribute("Luck") or 1
-		infoLabel.Text = ("Luck x%.2f   Rebirth %d"):format(luck, player:GetAttribute("Rebirths") or 0)
+		infoLabel.Text = ("Luck x%.2f   🔄 %d"):format(luck, player:GetAttribute("Rebirths") or 0)
 		if lastLungs and lungs > lastLungs then
 			local gain = lungs - lastLungs
 			Juice.punch(lungFrame, 0.08)

@@ -105,6 +105,9 @@ Config.Codes = {
 -- Rebirth (see Formulas.rebirthMultiplier / lungLimit for the table)
 ----------------------------------------------------------------------------
 Config.MAX_REBIRTHS = 10
+-- The rebirth icon (circular arrows). Leave as "" to use the 🔄 emoji, or paste an image id
+-- like "rbxassetid://123456" from the Creator Store to use your own picture.
+Config.REBIRTH_ICON = ""
 
 ----------------------------------------------------------------------------
 -- Paid items. Create them on create.roblox.com (see README "Selling items"),

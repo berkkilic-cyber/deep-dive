@@ -97,8 +97,15 @@ local function portal(parent: Instance, cframe: CFrame, text: string, color: Col
 	})
 	field:SetAttribute("Target", target)
 	model.PrimaryPart = field
-	local _, label = Build.label(field, text, { offsetY = 9, size = UDim2.fromOffset(260, 80), color = color, maxDistance = 220 })
-	label.Name = "PortalText"
+	-- a solid sign on top (not a floating label, so neighbouring portals never overlap), readable from both sides
+	local sign = Build.sign(model, text, cframe * CFrame.new(0, 18.5, 0), Vector2.new(16, 7), Color3.fromRGB(20, 30, 50), color:Lerp(Color3.new(1, 1, 1), 0.5))
+	sign.Name = "PortalSign"
+	local front = sign:FindFirstChildOfClass("SurfaceGui")
+	if front then
+		local back = front:Clone()
+		back.Face = Enum.NormalId.Back
+		back.Parent = sign
+	end
 	model.Parent = parent
 	return field
 end
@@ -217,7 +224,9 @@ local function buildHub(root: Folder, result)
 	for i, world in Worlds.list do
 		local z = -70 + (i - 1) * 24
 		local cf = CFrame.new(size / 2 - 14, HUB_TOP, z) * CFrame.Angles(0, math.pi / 2, 0)
-		local need = if world.rebirths == 0 and world.lungs == 0 then "OPEN" else ("%d rebirths + %s Lungs"):format(world.rebirths, Format.number(world.lungs))
+		local need = if world.rebirths == 0 and world.lungs == 0
+			then "START HERE!"
+			else ("🔄 %d Rebirth%s\n%s Lungs"):format(world.rebirths, if world.rebirths == 1 then "" else "s", Format.number(world.lungs))
 		portal(portals, cf, ("%s\n%s"):format(world.name:upper(), need), world.waterColor:Lerp(Color3.new(1, 1, 1), 0.3), world.id)
 	end
 	Build.sign(hub, "WORLDS  >", CFrame.new(size / 2 - 30, HUB_TOP + 4, 20) * CFrame.Angles(0, math.pi / 2, 0), Vector2.new(14, 4), Color3.fromRGB(30, 120, 80))

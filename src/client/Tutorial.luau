@@ -61,6 +61,36 @@ local function lakeDock(): BasePart?
 	return if sign and sign:IsA("BasePart") then sign else nil
 end
 
+local function hubPool(): BasePart?
+	local w = world()
+	local hub = w and w:FindFirstChild("Hub")
+	local pool = hub and hub:FindFirstChild("TrainingPool")
+	return if pool and pool:IsA("Model") then pool.PrimaryPart else nil
+end
+
+local function shopStall(): BasePart?
+	return find("ShopStall")
+end
+
+-- The closest piece of your dive loot of this kind ("treasure" or "creature").
+local function nearestLoot(kind: string): BasePart?
+	local folder = workspace:FindFirstChild("MyDiveLoot")
+	local me = root()
+	if not folder or not me then
+		return nil
+	end
+	local best, bestDistance = nil, math.huge
+	for _, model in folder:GetChildren() do
+		if model:IsA("Model") and model:GetAttribute("LootKind") == kind and model.PrimaryPart then
+			local distance = (model.PrimaryPart.Position - me.Position).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = model.PrimaryPart, distance
+			end
+		end
+	end
+	return best
+end
+
 function Tutorial.init(hud, remotes: Folder, ui)
 	local progressRemote = remotes:WaitForChild("TutorialProgress") :: RemoteEvent
 	local grabbedTreasure, caughtCreature = false, false
@@ -83,9 +113,13 @@ function Tutorial.init(hud, remotes: Folder, ui)
 	local STEPS = {
 		{
 			text = function()
-				return ("Tap TRAIN to grow your LUNGS! (%d/10)"):format(math.min(attr("Lungs"), 10))
+				local where = if ui.train.Visible then "Tap TRAIN" else "Go to the TRAINING POOL (tap GO TRAIN), then tap TRAIN"
+				return ("%s to grow your LUNGS! (%d/10)"):format(where, math.min(attr("Lungs"), 10))
 			end,
-			button = ui.train,
+			part = hubPool,
+			button = function()
+				return if ui.train.Visible then ui.train else ui.goTrain
+			end,
 			done = function()
 				return attr("Lungs") >= 10
 			end,
@@ -104,7 +138,7 @@ function Tutorial.init(hud, remotes: Folder, ui)
 		},
 		{
 			text = function()
-				return "Jump off the dock into the water. Hold DIVE to swim down!"
+				return "Jump off the dock into the water. You dive down by yourself!"
 			end,
 			part = lakeDock,
 			done = diving,
@@ -112,6 +146,9 @@ function Tutorial.init(hud, remotes: Folder, ui)
 		{
 			text = function()
 				return "Tap a glowing TREASURE to grab it (or swim right into it)!"
+			end,
+			part = function()
+				return if diving() then nearestLoot("treasure") else lakeDock()
 			end,
 			done = function()
 				return grabbedTreasure
@@ -121,13 +158,24 @@ function Tutorial.init(hud, remotes: Folder, ui)
 			text = function()
 				return "Tap a CREATURE to harpoon it! Big ones need a few taps."
 			end,
+			part = function()
+				return if diving() then nearestLoot("creature") else lakeDock()
+			end,
 			done = function()
 				return caughtCreature or attr("Dives") >= 1
 			end,
 		},
 		{
 			text = function()
-				return "Let go of DIVE and float up before your AIR runs out, or you drop half your loot!"
+				return "You float up by yourself before your AIR runs out. Tap SURFACE to go up early!"
+			end,
+			-- the surface right above you
+			point = function()
+				local me = root()
+				return if me and diving() then Vector3.new(me.Position.X, 2, me.Position.Z) else nil
+			end,
+			part = function()
+				return if diving() then nil else lakeDock()
 			end,
 			done = function()
 				return attr("Dives") >= 1
@@ -147,6 +195,7 @@ function Tutorial.init(hud, remotes: Folder, ui)
 			text = function()
 				return "Buy a better AIR TANK in the SHOP to stay down longer!"
 			end,
+			part = shopStall,
 			button = ui.shop,
 			done = function()
 				return attr("Tank") >= 2
@@ -155,6 +204,9 @@ function Tutorial.init(hud, remotes: Folder, ui)
 		{
 			text = function()
 				return "When your Lungs are full, REBIRTH: train faster and open new worlds. Tap it to see!"
+			end,
+			part = function()
+				return find("Rebirths") -- the Rebirths leaderboard, so the trail still shows
 			end,
 			button = ui.rebirth,
 			done = function()
@@ -331,8 +383,9 @@ function Tutorial.init(hud, remotes: Folder, ui)
 
 			-- point at the target
 			local part = step.part and step.part()
-			if part then
-				targetPart.CFrame = CFrame.new(part.Position + Vector3.new(0, 8 + math.abs(math.sin(t * 4)) * 2.5, 0))
+			local spot: Vector3? = (step.point and step.point()) or (part and part.Position)
+			if spot then
+				targetPart.CFrame = CFrame.new(spot + Vector3.new(0, 8 + math.abs(math.sin(t * 4)) * 2.5, 0))
 				beam.Enabled = playerAttachment ~= nil
 				arrow.Enabled = true
 			else
@@ -340,6 +393,9 @@ function Tutorial.init(hud, remotes: Folder, ui)
 				arrow.Enabled = false
 			end
 			local button = step.button
+			if typeof(button) == "function" then
+				button = button()
+			end
 			if button and button.Visible then
 				buttonArrow.Visible = true
 				local pos, size = button.AbsolutePosition, button.AbsoluteSize

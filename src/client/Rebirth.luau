@@ -17,9 +17,9 @@ local PINK = Color3.fromRGB(255, 120, 220)
 
 function Rebirth.init(player: Player, hud, remotes: Folder, button: TextButton)
 	local rebirth = remotes:WaitForChild("Rebirth") :: RemoteFunction
-	local panel = UiKit.panel(hud.screen, "REBIRTH", Vector2.new(520, 430), PINK)
+	local panel = UiKit.panel(hud.screen, "🔄 REBIRTH", Vector2.new(520, 430), PINK)
 	local text = UiKit.label({ Size = UDim2.new(1, 0, 0, 250), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left, RichText = true, TextScaled = false, TextSize = 22, ZIndex = 32, Parent = panel.body })
-	local go = UiKit.button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromOffset(280, 64), Text = "REBIRTH!", BackgroundColor3 = PINK, ZIndex = 32, Parent = panel.body })
+	local go = UiKit.button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromOffset(280, 64), Text = "🔄 REBIRTH!", BackgroundColor3 = PINK, ZIndex = 32, Parent = panel.body })
 	local progress = UiKit.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -74), Size = UDim2.new(1, 0, 0, 30), TextColor3 = Color3.fromRGB(190, 230, 255), ZIndex = 32, Parent = panel.body })
 
 	local function render()
@@ -49,7 +49,7 @@ function Rebirth.init(player: Player, hud, remotes: Folder, button: TextButton)
 		local ready = lungs >= limit
 		progress.Text = ("Lungs %s / %s"):format(Format.number(lungs), Format.number(limit))
 		go.Visible = true
-		go.Text = if ready then "REBIRTH!" else "FILL YOUR LUNGS"
+		go.Text = if ready then "🔄 REBIRTH!" else "FILL YOUR LUNGS"
 		go.BackgroundColor3 = if ready then PINK else Color3.fromRGB(90, 90, 110)
 	end
 	go.Activated:Connect(function()
@@ -83,7 +83,7 @@ function Rebirth.init(player: Player, hud, remotes: Folder, button: TextButton)
 	rebirthed.OnClientEvent:Connect(function(userId: number, count: number)
 		if userId == Players.LocalPlayer.UserId then
 			Juice.flash(PINK, 0.7)
-			Juice.bigText(("REBIRTH %d!"):format(count), PINK, { y = 0.3, hold = 2, width = 700, height = 110 })
+			Juice.bigText(("🔄 REBIRTH %d!"):format(count), PINK, { y = 0.3, hold = 2, width = 700, height = 110 })
 			Juice.confetti(120)
 			Juice.shake(0.8)
 			Juice.play("Ping", 1, 0.8)

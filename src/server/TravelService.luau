@@ -9,6 +9,8 @@ local Format = require(ReplicatedStorage.Shared.Format)
 local DataService = require(script.Parent.DataService)
 local DiveService = require(script.Parent.DiveService)
 
+local TrainingService = require(script.Parent.TrainingService)
+
 local TravelService = {}
 
 local places = {}
@@ -28,6 +30,17 @@ function TravelService.travel(player: Player, target): (boolean, string)
 		return false, ""
 	end
 	cooldown[player] = os.clock() + 1
+	if target == "Train" then
+		local spot = TrainingService.bestSpot(data)
+		if not spot then
+			return false, "No training pool found."
+		end
+		character:PivotTo(CFrame.new(spot.position + Vector3.new(0, 4, 0)))
+		if Worlds.get(spot.world) then
+			data.world = spot.world
+		end
+		return true, ("Training pool: x%s training!"):format(if spot.mult % 1 == 0 then tostring(spot.mult) else ("%.1f"):format(spot.mult))
+	end
 	if target == "Hub" then
 		character:PivotTo(hubSpawn)
 		return true, "Back to the hub"

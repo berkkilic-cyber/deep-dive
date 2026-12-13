@@ -89,7 +89,7 @@ function DiveController.init(hud, remotes: Folder)
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -24, 1, -150),
 		Size = UDim2.fromOffset(120, 120),
-		Text = "DIVE",
+		Text = "DIVE!",
 		Font = UiKit.FONT,
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
@@ -177,7 +177,9 @@ function DiveController.init(hud, remotes: Folder)
 	local current = nil -- the dive info from the server
 	local loot: { [string]: any } = {}
 	local lootFolder: Folder? = nil
-	local holding = false
+	local holding = false -- true while you're sinking (set automatically every frame)
+	local armed = true -- jump into the water and you start sinking by yourself
+	local surfacing = false -- heading back up (low air, or you tapped SURFACE)
 	local velocity: LinearVelocity? = nil
 	local lastTooDeep = 0
 	local lastBeep = 0
@@ -268,6 +270,7 @@ function DiveController.init(hud, remotes: Folder)
 			end
 			model:SetAttribute("LootId", s.id)
 			model:PivotTo(CFrame.new(s.pos))
+			model:SetAttribute("LootKind", s.kind) -- the tutorial points at these
 			model.Parent = folder
 			loot[s.id] = {
 				id = s.id,
@@ -383,26 +386,20 @@ function DiveController.init(hud, remotes: Folder)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			onTap(Vector2.new(input.Position.X, input.Position.Y))
 		elseif input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonL2 then
-			holding = true
+			if current then
+				surfacing = true
+			else
+				armed = true
+			end
 		end
 	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonL2 then
-			holding = false
-		end
-	end)
-	-- the DIVE button: held while your finger / mouse button is down on it
-	local buttonInput: InputObject? = nil
-	diveButton.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			buttonInput = input
-			holding = true
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if buttonInput and (input == buttonInput or input.UserInputType == Enum.UserInputType.MouseButton1) then
-			buttonInput = nil
-			holding = false
+	-- one button: DIVE! when you're floating at the top, SURFACE while you're down there.
+	-- (Diving itself is automatic: you sink as deep as your Lungs allow, then float up before air runs out.)
+	diveButton.Activated:Connect(function()
+		if current then
+			surfacing = true
+		else
+			armed = true
 		end
 	end)
 
@@ -430,9 +427,20 @@ function DiveController.init(hud, remotes: Folder)
 	RunService.RenderStepped:Connect(function(dt)
 		if not current then
 			local ready = preDive()
-			controls.Visible = ready
+			if not ready then
+				-- out of the water (or not in a world's water): the next jump in starts a dive
+				local character = player.Character
+				local hum = character and character:FindFirstChildOfClass("Humanoid")
+				if hum and hum:GetState() ~= Enum.HumanoidStateType.Swimming then
+					armed = true
+				end
+			end
+			holding = ready and armed
+			controls.Visible = ready and not armed
 			if ready then
-				setHint("Hold DIVE" .. (if UserInputService.TouchEnabled then "" else " (or Q)") .. " to swim down!")
+				diveButton.Text = "DIVE!"
+				diveButton.BackgroundColor3 = Color3.fromRGB(30, 110, 220)
+				setHint(if armed then "Diving..." else "Tap DIVE!" .. (if UserInputService.TouchEnabled then "" else " (or Q)") .. " to go again")
 				local r = root()
 				if holding and r then
 					if not velocity or velocity.Parent ~= r then
@@ -453,6 +461,7 @@ function DiveController.init(hud, remotes: Folder)
 			return
 		end
 		controls.Visible = true
+		diveButton.Text = "SURFACE"
 		local t = os.clock()
 		local r = root()
 		local world = Worlds.get(current.world)
@@ -482,13 +491,19 @@ function DiveController.init(hud, remotes: Folder)
 		if not velocity or velocity.Parent ~= r then
 			addVelocity()
 		end
+		-- automatic: sink until your Lungs' limit, stay down, and head up with just enough air to make it
+		if not surfacing and not current.gasping and localAir <= depth / Config.RISE_SPEED + 2.5 then
+			surfacing = true
+			hud.toast("Air is getting low, heading up!", Color3.fromRGB(160, 230, 255))
+		end
+		holding = not surfacing and not current.gasping
 		local target
 		if holding then
 			if depth >= current.depthLimit then
 				target = 0
-				if t - lastTooDeep > 2 then
+				if lastTooDeep == 0 then
 					lastTooDeep = t
-					hud.toast("TOO DEEP! Train your Lungs to go deeper.", RED)
+					hud.toast("As deep as your Lungs go! TRAIN to dive deeper.", Color3.fromRGB(255, 200, 120))
 				end
 			else
 				target = -current.swimSpeed
@@ -507,7 +522,7 @@ function DiveController.init(hud, remotes: Folder)
 		if holding or math.abs(v.Y - target) > 2 then
 			r.AssemblyLinearVelocity = Vector3.new(v.X, target, v.Z)
 		end
-		diveButton.BackgroundColor3 = if holding then Color3.fromRGB(20, 70, 170) else Color3.fromRGB(30, 110, 220)
+		diveButton.BackgroundColor3 = if surfacing then Color3.fromRGB(90, 90, 110) else Color3.fromRGB(40, 170, 90)
 
 		-- air (the server sends the real number twice a second; this keeps the bar smooth)
 		if not current.gasping then
@@ -521,9 +536,9 @@ function DiveController.init(hud, remotes: Folder)
 			lastBeep = t
 			Juice.punch(airBack, 0.08)
 			Juice.play("Ping", 0.3, 0.7)
-			setHint(if localAir < 4 then "SWIM UP NOW! Let go of DIVE!" else "Low air! Head back up!")
+			setHint("Low air! Floating up...")
 		elseif share >= 0.3 and (player:GetAttribute("Dives") or 0) < 2 then
-			setHint(if UserInputService.TouchEnabled then "Hold DIVE to swim down. Tap treasure and creatures!" else "Hold DIVE (or Q) to swim down. Click treasure and creatures!")
+			setHint(if UserInputService.TouchEnabled then "You sink by yourself. Tap treasure and creatures (or swim into them)!" else "You sink by yourself. Click treasure and creatures (or swim into them)!")
 		elseif share >= 0.3 then
 			setHint("")
 		end
@@ -552,7 +567,10 @@ function DiveController.init(hud, remotes: Folder)
 		addVelocity()
 		updateBag(0, 0)
 		diveUi.Visible = true
-		holding = false
+		holding = true
+		armed = false
+		surfacing = false
+		lastTooDeep = 0
 		Juice.play("Land", 0.6, 0.7)
 		Juice.fovPunch(6, 0.6)
 	end)
@@ -564,6 +582,7 @@ function DiveController.init(hud, remotes: Folder)
 			current.maxAir = maxAir
 			if current.gasping and air > 0 then
 				current.gasping = false
+				surfacing = false
 				refill.Visible = false
 				Juice.bigText("AIR REFILLED!", AIR_BLUE, { y = 0.3, hold = 1 })
 			end

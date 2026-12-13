@@ -50,6 +50,22 @@ function UiKit.label(props: { [string]: any }): TextLabel
 	return label
 end
 
+-- The rebirth icon (circular arrows): your image if Config.REBIRTH_ICON is set, else the 🔄 emoji.
+function UiKit.rebirthIcon(props: { [string]: any }): GuiObject
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+	local icon
+	if Config.REBIRTH_ICON ~= "" then
+		icon = UiKit.new("ImageLabel", { Image = Config.REBIRTH_ICON, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+	else
+		icon = UiKit.new("TextLabel", { Text = "🔄", TextScaled = true, BackgroundTransparency = 1, Font = UiKit.FONT })
+	end
+	for key, value in props do
+		icon[key] = value
+	end
+	return icon
+end
+
 function UiKit.button(props: { [string]: any }): TextButton
 	local defaults = {
 		Font = UiKit.FONT,

@@ -38,7 +38,7 @@ function WorldsPanel.init(player: Player, hud, remotes: Folder, button: TextButt
 		local highest = player:GetAttribute("HighestLungs") or 0
 		for i, world in Worlds.list do
 			local open = Worlds.canEnter(world, rebirths, lungs, highest)
-			local need = if open then ("Loot x%s, training pool x%s"):format(Format.number(world.lootMult), tostring(world.trainMult)) else ("Needs %d rebirths + %s Lungs"):format(world.rebirths, Format.number(world.lungs))
+			local need = if open then ("Loot x%s, training pool x%s"):format(Format.number(world.lootMult), tostring(world.trainMult)) else ("Needs 🔄 %d rebirths + %s Lungs"):format(world.rebirths, Format.number(world.lungs))
 			local row = UiKit.row(list, i, world.name:upper(), need, if open then "GO" else "LOCKED", if open then Color3.fromRGB(40, 150, 255) else Color3.fromRGB(90, 90, 100))
 			row.frame.BackgroundColor3 = world.waterColor:Lerp(Color3.fromRGB(20, 30, 50), 0.6)
 			row.button.Activated:Connect(function()

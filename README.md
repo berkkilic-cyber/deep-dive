@@ -11,12 +11,14 @@ Real 3D models from the Roblox Creator Store are used wherever you add their IDs
 
 ## How to play
 
-1. **Train**: tap **TRAIN** (or press F) to grow your **Lungs**. Stand at a training pool for
-   a bonus: the hub pool is x1, every world has its own pool (x1.5 River, x2 Sea, x4 Ocean,
+1. **Train**: walk into a **training pool** and tap **TRAIN** (or press F) to grow your
+   **Lungs**. Away from a pool the button says **GO TRAIN** and takes you to the best pool
+   you've opened. Each pool has its own bonus: the hub pool is x1, every world has its own pool (x1.5 River, x2 Sea, x4 Ocean,
    x6 Deep Ocean, x8 Abyss, x10 Lost City), and VIPs get a x2 pool in the VIP lounge.
 2. **Dive**: go to a world (walk into its portal in the hub, or use **WORLDS**), jump off the
-   dock and **hold DIVE** (or Q) to swim down. Let go to float up. Your Lungs decide how deep
-   you can go, and the deeper you go the better the loot.
+   dock. **Diving is automatic**: you sink as deep as your Lungs allow, stay down there, and float
+   back up by yourself before your air runs out. Tap **SURFACE** (or Q) to come up early, and
+   **DIVE!** to go again while floating. The deeper you go the better the loot.
 3. **Grab loot**: tap glowing **treasure** to grab it (or swim into it). Tap **creatures** to
    harpoon them: big ones need a few taps (a better harpoon needs fewer). Every creature rolls
    **rarity**, **size** and maybe a **mutation**, and a card shows the odds ("1 in 2,500").
@@ -107,18 +109,20 @@ Press Play and check each of these. If something looks wrong, tell me what you d
 what you saw (a screenshot of the **Output** window helps, View > Output).
 
 1. **Tutorial**: a yellow banner at the top tells you what to do, with a glowing trail.
-2. **Train**: tap TRAIN 10 times. The Lungs number and its blue bar go up.
+2. **Train**: tap GO TRAIN (it takes you to the hub pool), then tap TRAIN 10 times. The Lungs
+   number and its blue bar go up. Walk out of the pool: the button turns back into GO TRAIN.
 3. **Go diving**: walk into the LAKE portal on the right side of the hub (or WORLDS > Lake > GO).
    You land on the shore next to the dock.
-4. **Dive**: walk to the end of the dock and jump in. Hold the round DIVE button (or Q).
-   You sink; the AIR bar drains and the depth meter on the right goes down. With few Lungs
-   you get "TOO DEEP!" quite early: that's on purpose.
+4. **Dive**: walk to the end of the dock and jump in. You sink by yourself; the AIR bar drains
+   and the depth meter on the right goes down. You stop at the red "max" line (with few Lungs
+   that's early, on purpose) and a message says to TRAIN to go deeper.
 5. **Grab**: tap a glowing treasure. It flies to you and the BAG line goes up.
 6. **Harpoon**: tap a fish or frog. A line shoots out; big ones show "1/3" and need more taps.
    A card pops up with its rarity, size and odds.
-7. **Surface**: let go of DIVE and float up. You see "+$..." and "Dive done!".
-8. **Black out on purpose**: dive again and stay down until the air runs out. You're put back
-   on the shore with "YOU BLACKED OUT!" and about half the loot gone.
+7. **Surface**: wait, and you float up by yourself when air gets low (or tap SURFACE).
+   You see "+$..." and "Dive done!", and a green GO TO BASE button takes you home.
+8. **Low air**: dive again and don't touch anything. When the air bar turns red you see
+   "heading up!" and float to the top with your loot, without blacking out.
 9. **Aquarium**: go back to the hub (BACK TO HUB portal or WORLDS > Hub). Your creatures
    swim in your tank with your name and $/s over it. Cash goes up every second.
    Open AQUARIUM to see them and try SELL.
