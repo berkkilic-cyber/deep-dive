@@ -20,6 +20,8 @@ local Rolls = require(Shared:WaitForChild("Rolls"))
 local UiKit = require(script.Parent.UiKit)
 local Juice = require(script.Parent.Juice)
 
+local ModelLib = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ModelLib"))
+
 local WorldFx = {}
 
 local player = Players.LocalPlayer
@@ -54,6 +56,7 @@ function WorldFx.init(hud, remotes: Folder)
 					local b = a + 0.1
 					local ahead = home + Vector3.new(math.cos(b) * radius, math.sin(b * 1.7) * 0.8, math.sin(b) * radius * 0.5)
 					model:PivotTo(CFrame.lookAt(pos, ahead))
+					ModelLib.animate(model, t + phase)
 				end
 			end
 		end

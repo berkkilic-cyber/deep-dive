@@ -474,6 +474,7 @@ function DiveController.init(hud, remotes: Folder)
 				if direction.Magnitude > 0.01 then
 					entry.model:PivotTo(CFrame.lookAt(pos, pos + direction))
 				end
+				ModelLib.animate(entry.model, t + entry.phase)
 			else
 				entry.model:PivotTo(CFrame.new(pos) * CFrame.Angles(0, t * 1.5 + entry.phase, 0))
 				-- swim right into treasure to grab it

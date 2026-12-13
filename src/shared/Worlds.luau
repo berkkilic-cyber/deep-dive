@@ -7,7 +7,8 @@
 -- Creatures (go in your aquarium, earn $/s):
 --   income = base $/s, toughness = harpoon taps needed with the first harpoon,
 --   minDepth = 0..1, how deep (share of the world's depth) it starts to show up,
---   shape = which placeholder model to build, length = size in studs, color.
+--   shape = which placeholder model to build, length = size in studs, color,
+--   optional accent (fin color) and pattern ("stripes" or "spots").
 -- Treasure (instant cash when you get back up):
 --   value = base cash, minDepth like above, shape, color.
 
@@ -36,8 +37,8 @@ Worlds.list = {
 		decor = "Lake",
 		creatures = {
 			{ id = "Frog", name = "Frog", income = 1, toughness = 1, minDepth = 0, shape = "frog", length = 2.5, color = c(90, 180, 70) },
-			{ id = "Carp", name = "Carp", income = 2, toughness = 2, minDepth = 0.2, shape = "fish", length = 4, color = c(200, 150, 60) },
-			{ id = "Catfish", name = "Catfish", income = 4, toughness = 3, minDepth = 0.45, shape = "fish", length = 5, color = c(110, 100, 90) },
+			{ id = "Carp", name = "Carp", income = 2, toughness = 2, minDepth = 0.2, shape = "fish", length = 4, color = c(255, 170, 60), accent = c(255, 110, 50) },
+			{ id = "Catfish", name = "Catfish", income = 4, toughness = 3, minDepth = 0.45, shape = "fish", length = 5, color = c(150, 130, 110), pattern = "spots" },
 			{ id = "Pike", name = "Pike", income = 8, toughness = 5, minDepth = 0.7, shape = "eel", length = 6, color = c(120, 150, 80) },
 		},
 		treasures = {
@@ -65,9 +66,9 @@ Worlds.list = {
 		shore = Enum.Material.LeafyGrass,
 		decor = "River",
 		creatures = {
-			{ id = "Trout", name = "Trout", income = 1, toughness = 2, minDepth = 0, shape = "fish", length = 3.5, color = c(170, 140, 160) },
+			{ id = "Trout", name = "Trout", income = 1, toughness = 2, minDepth = 0, shape = "fish", length = 3.5, color = c(190, 150, 200), pattern = "spots", accent = c(255, 140, 170) },
 			{ id = "Crayfish", name = "Crayfish", income = 2, toughness = 4, minDepth = 0.2, shape = "crab", length = 3, color = c(200, 70, 50) },
-			{ id = "Salmon", name = "Salmon", income = 4, toughness = 7, minDepth = 0.45, shape = "fish", length = 5, color = c(240, 120, 100) },
+			{ id = "Salmon", name = "Salmon", income = 4, toughness = 7, minDepth = 0.45, shape = "fish", length = 5, color = c(250, 130, 110), accent = c(255, 90, 90) },
 			{ id = "Sturgeon", name = "Sturgeon", income = 8, toughness = 11, minDepth = 0.7, shape = "shark", length = 8, color = c(90, 100, 110) },
 		},
 		treasures = {
@@ -95,7 +96,7 @@ Worlds.list = {
 		shore = Enum.Material.Sand,
 		decor = "Sea",
 		creatures = {
-			{ id = "Clownfish", name = "Clownfish", income = 1, toughness = 5, minDepth = 0, shape = "fish", length = 2.5, color = c(255, 130, 30) },
+			{ id = "Clownfish", name = "Clownfish", income = 1, toughness = 5, minDepth = 0, shape = "fish", length = 2.5, color = c(255, 130, 30), pattern = "stripes", accent = c(255, 100, 20) },
 			{ id = "Crab", name = "Crab", income = 2, toughness = 9, minDepth = 0.2, shape = "crab", length = 3, color = c(230, 70, 50) },
 			{ id = "Seahorse", name = "Seahorse", income = 4, toughness = 14, minDepth = 0.45, shape = "seahorse", length = 3, color = c(255, 200, 80) },
 			{ id = "SeaTurtle", name = "Sea Turtle", income = 8, toughness = 24, minDepth = 0.7, shape = "turtle", length = 6, color = c(80, 160, 90) },
@@ -125,7 +126,7 @@ Worlds.list = {
 		shore = Enum.Material.Sand,
 		decor = "Ocean",
 		creatures = {
-			{ id = "Tuna", name = "Tuna", income = 1, toughness = 11, minDepth = 0, shape = "fish", length = 5, color = c(70, 90, 140) },
+			{ id = "Tuna", name = "Tuna", income = 1, toughness = 11, minDepth = 0, shape = "fish", length = 5, color = c(70, 110, 190), accent = c(255, 220, 60) },
 			{ id = "Octopus", name = "Octopus", income = 2, toughness = 21, minDepth = 0.2, shape = "octopus", length = 4, color = c(200, 80, 120) },
 			{ id = "Swordfish", name = "Swordfish", income = 4, toughness = 32, minDepth = 0.45, shape = "swordfish", length = 7, color = c(90, 120, 170) },
 			{ id = "Shark", name = "Shark", income = 8, toughness = 53, minDepth = 0.7, shape = "shark", length = 10, color = c(120, 130, 145) },
@@ -216,7 +217,7 @@ Worlds.list = {
 		decor = "LostCity",
 		creatures = {
 			{ id = "GoldenSeahorse", name = "Golden Seahorse", income = 1, toughness = 117, minDepth = 0, shape = "seahorse", length = 3.5, color = c(255, 210, 60), glow = true },
-			{ id = "TempleFish", name = "Temple Fish", income = 2, toughness = 222, minDepth = 0.2, shape = "fish", length = 5, color = c(60, 220, 200) },
+			{ id = "TempleFish", name = "Temple Fish", income = 2, toughness = 222, minDepth = 0.2, shape = "fish", length = 5, color = c(60, 220, 200), pattern = "spots", accent = c(255, 210, 60) },
 			{ id = "Leviathan", name = "Leviathan", income = 4, toughness = 340, minDepth = 0.45, shape = "dragon", length = 16, color = c(40, 120, 160) },
 			{ id = "Kraken", name = "Kraken", income = 8, toughness = 566, minDepth = 0.7, shape = "squid", length = 18, color = c(120, 40, 140) },
 		},
